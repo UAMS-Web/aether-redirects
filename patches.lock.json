@@ -1,5 +1,5 @@
 {
-    "_hash": "ac3b25ed60a1deca78b4fe7cf93a1014d04693e0a89b21c6f7f749629fd70db7",
+    "_hash": "3ecd68958c9449c5825bac545636be6ef341f5e8a1e446615c5c724d5ea88e75",
     "patches": {
         "orchestra/testbench-core": [
             {
@@ -120,7 +120,7 @@
                 "package": "pestphp/pest-plugin-mutate",
                 "description": "Propagate a mutation into isolated test processes and reject a test report that ran no tests, so an isolated run cannot score a mutant killed without running a test (temporary; see UAMS-Web/UAMSWP-Logo-List#82)",
                 "url": "vendor/uams-web/patches-pest-plugin-mutate/patches/pest-plugin-mutate-isolated-processes.patch",
-                "sha256": "6dd578588121b5291568bf26d001bd865a3a7e74d93f236a31ce93326dc0f3d2",
+                "sha256": "8bc0b3925662aaa307fd857b987d43d2c99be9194db674f99d4a771fa1017360",
                 "depth": 1,
                 "extra": {
                     "provenance": "patches-file:patches.json"
@@ -130,7 +130,7 @@
                 "package": "pestphp/pest-plugin-mutate",
                 "description": "Map a class constant mutant to the tests covering its containing class, since a constant initializer has no executable coverage line (temporary)",
                 "url": "vendor/uams-web/patches-pest-plugin-mutate/patches/pest-plugin-mutate-class-constant-coverage.patch",
-                "sha256": "e09b3535c7a69db85b35366fd1c0aa676a5cf98d0671d8245323516f8018b8f4",
+                "sha256": "c8775fe4b006f7ca4e9dffb136853cd840545b5acc4f682fe3a6de25acc276dc",
                 "depth": 1,
                 "extra": {
                     "provenance": "patches-file:patches.json"
