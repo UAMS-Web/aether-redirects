@@ -1,4 +1,4 @@
-Written against v0.5.2.
+Written against v0.6.0.
 
 A request does not serve until an approver approves it. This guide covers the review queue. The approver holds *Approve marketing redirects* (see [Permissions](Permissions.md)).
 

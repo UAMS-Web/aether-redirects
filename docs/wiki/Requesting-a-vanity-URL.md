@@ -1,4 +1,4 @@
-Written against v0.5.2.
+Written against v0.6.0.
 
 A vanity URL is a short address on one of the vanity domains that redirects to a longer one. This guide covers the choices on the request screen. It assumes the request screen opens (see [Your first vanity URL](Your-first-vanity-URL.md)).
 

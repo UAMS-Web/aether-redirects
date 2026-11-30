@@ -1,4 +1,4 @@
-Written against v0.5.2.
+Written against v0.6.0.
 
 The add-on registers three Artisan commands.
 

@@ -1,4 +1,4 @@
-Written against v0.5.2.
+Written against v0.6.0.
 
 The edge manifest is the part of the redirect rules an edge network can serve without PHP, as JSON. A deploy writes it, and a renderer for the chosen edge provider reads it. The add-on emits the manifest and renders nothing for a particular provider. This guide writes one. It assumes the site has rules to publish (see [Writing redirect rules](Writing-redirect-rules.md)).
 

@@ -1,4 +1,4 @@
-Written against v0.5.2.
+Written against v0.6.0.
 
 The marketing-redirect workflow adds two Tools navigation items and a set of Control Panel routes. Every route sits under `<cp>/redirects/marketing` and is named `marketing-redirects.<name>`, so `cp_route('marketing-redirects.review')` builds a link.
 
