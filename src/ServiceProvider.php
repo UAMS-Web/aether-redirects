@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Statamic\CP\Navigation\NavItem;
 use Statamic\Exceptions\NotFoundHttpException;
+use Statamic\Facades\Blueprint;
 use Statamic\Facades\CP\Nav;
 use Statamic\Facades\Permission;
 use Statamic\Facades\User;
@@ -42,6 +43,12 @@ use UAMSWeb\Aether\Redirects\Support\TaggedUrlLookup;
  */
 class ServiceProvider extends AddonServiceProvider
 {
+    /**
+     * The collections whose entry blueprints this package serves: one directory each
+     * under `resources/collection-blueprints`, added as the `collections.<handle>` namespace.
+     */
+    public const array COLLECTION_BLUEPRINT_DIRECTORIES = ['redirect_domains', 'redirect_hosts'];
+
     /**
      * The Vite build of the Control Panel assets. `input` and `publicDirectory`
      * must match `vite.config.js`; the built files are committed under
@@ -94,6 +101,7 @@ class ServiceProvider extends AddonServiceProvider
         $this->answerNotFoundWithRedirects();
         $this->provideRedirectsBlueprint();
         $this->provideParametersBlueprint();
+        $this->provideCollectionBlueprints();
 
         $this->bootMarketingRedirectPermissions();
         $this->bootMarketingRedirectRoutes();
@@ -232,6 +240,32 @@ class ServiceProvider extends AddonServiceProvider
     private function provideParametersBlueprint(): void
     {
         $this->provideGlobalBlueprint(TaggedUrlLookup::PARAMETERS_GLOBAL);
+    }
+
+    /**
+     * Serve the `redirect_domains` and `redirect_hosts` collections' entry blueprints
+     * from this package (UAMS-Web/aether-redirects#170).
+     *
+     * Each collection's directory under `resources/collection-blueprints` is added as
+     * the `collections.<handle>` namespace, with the handles and field handles
+     * unchanged. Statamic reads a collection's blueprints from that namespace only
+     * when the host carries the `statamic-blueprint-namespace-slash` patch from
+     * `uams-web/patches-statamic-cms`, which `composer-patches` applies from the
+     * root package alone. A host without the patch fails with `Undefined array key 0`.
+     */
+    private function provideCollectionBlueprints(): void
+    {
+        foreach (self::COLLECTION_BLUEPRINT_DIRECTORIES as $collection) {
+            Blueprint::addNamespace("collections.{$collection}", self::collectionBlueprintPath($collection));
+        }
+    }
+
+    /**
+     * The directory holding a collection's entry blueprints in this package.
+     */
+    public static function collectionBlueprintPath(string $collection): string
+    {
+        return \dirname(__DIR__)."/resources/collection-blueprints/{$collection}";
     }
 
     /**
