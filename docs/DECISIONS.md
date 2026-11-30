@@ -163,3 +163,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Residue.** The sync that repoints a `-QR` redirect from its vanity redirect on every save skips a pair requested with tagged choices, so a later Control Panel edit to a tagged pair's destination does not reach the other side.
 
 **Companion.** `UAMS-Web/aether-redirects#125`, part of `UAMS-Web/aether-redirects#26`; builds on `UAMS-Web/aether-redirects#120`.
+
+## 2026-11-30: The add-on serves the redirect collections' blueprints, and the host carries the patch that lets it (#170)
+
+**Decision.** The `redirect_domain` and `redirect_host` entry blueprints ship in `resources/collection-blueprints/<collection>` and are registered under the `collections.<handle>` namespace, as `aether-people` does for its collections. Every handle and field handle is unchanged. The host must carry the `statamic-blueprint-namespace-slash` patch from `uams-web/patches-statamic-cms`, which the README states.
+
+**Why.** The blueprints stayed in the host only because an add-on could not serve a collection blueprint when that was decided. The patch makes it work (measured in `UAMS-Web/uams-statamic#1606`, `#1607` and `#1608`), and serving them from the add-on blocks nothing else. The patch only applies from the root package, so a host cannot inherit it from the add-on.
+
+**Rejected.** Keeping the blueprints in the host: the add-on's workflow then depends on a blueprint it does not ship. Registering the patch from this package's own `extra.patches`: `composer-patches` reads that only for the root package, so it would apply here and nowhere a host installs the add-on.
+
+**Companion.** `UAMS-Web/aether-redirects#170`; the host's deletion of its copies is its own ticket (`UAMS-Web/uams-statamic#1610`).

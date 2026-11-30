@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "653c88883e42423c147cc2939a88b9cd",
+    "content-hash": "e93b369cfad4ca2fe2ba750388ecd4e3",
     "packages": [
         {
             "name": "ajthinking/archetype",
@@ -13857,6 +13857,49 @@
                 "source": "https://github.com/UAMS-Web/patches-pest-plugin-mutate"
             },
             "time": "2026-11-19T22:28:39+00:00"
+        },
+        {
+            "name": "uams-web/patches-statamic-cms",
+            "version": "v1.4.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/UAMS-Web/patches-statamic-cms.git",
+                "reference": "f40c6ef121304e57dfb3749e0147968a6ad49ea7"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/UAMS-Web/patches-statamic-cms/zipball/f40c6ef121304e57dfb3749e0147968a6ad49ea7",
+                "reference": "f40c6ef121304e57dfb3749e0147968a6ad49ea7",
+                "shasum": ""
+            },
+            "require": {
+                "statamic/cms": "6.43.1"
+            },
+            "type": "library",
+            "extra": {
+                "patches": {
+                    "statamic/cms": {
+                        "Add blueprint-aware collection create labels": "vendor/uams-web/patches-statamic-cms/patches/statamic-collection-create-label-blueprint.patch",
+                        "Add blueprint-aware taxonomy create labels": "vendor/uams-web/patches-statamic-cms/patches/statamic-taxonomy-create-label-blueprint.patch",
+                        "Resolve a collection blueprint served from an add-on directory by normalizing the namespace in makeBlueprintFromFile() (temporary; see UAMS-Web/uams-statamic#281; upstream: statamic/cms#15880, statamic/cms#15881)": "vendor/uams-web/patches-statamic-cms/patches/statamic-blueprint-namespace-slash.patch",
+                        "Reset the Stache store's cached file items at the start of warm() so a warm after a query outside a warm does not index from a stale collection (temporary; see UAMS-Web/aether-wordpress-importer#618; upstream: statamic/cms#16022, statamic/cms#16024)": "vendor/uams-web/patches-statamic-cms/patches/statamic-stache-clear-file-items.patch"
+                    }
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Patches UAMS-Web repositories apply to statamic/cms",
+            "keywords": [
+                "composer",
+                "patches",
+                "statamic"
+            ],
+            "support": {
+                "issues": "https://github.com/UAMS-Web/patches-statamic-cms/issues",
+                "source": "https://github.com/UAMS-Web/patches-statamic-cms"
+            },
+            "time": "2026-11-24T19:27:22+00:00"
         }
     ],
     "aliases": [],
@@ -13871,5 +13914,5 @@
     "platform-overrides": {
         "php": "8.4.27"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

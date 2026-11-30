@@ -20,6 +20,18 @@ Statamic discovers the add-on through Composer. To change its settings, publish 
 php artisan vendor:publish --tag=aether-redirects-config
 ```
 
+## Host patch requirement
+
+The add-on serves the entry blueprints of the `redirect_domains` and `redirect_hosts` collections from its own `resources/collection-blueprints` directory, under the `collections.<handle>` namespace. Statamic resolves a collection blueprint from an add-on directory only with the `statamic-blueprint-namespace-slash` patch from [`uams-web/patches-statamic-cms`](https://github.com/UAMS-Web/patches-statamic-cms). A host without the patch fails when it reads either collection's blueprints, with `Undefined array key 0`.
+
+`cweagans/composer-patches` applies a patch only from the root package, so the host registers it. Require the package, list the patch in the host's own `patches.json` or `extra.patches`, then run `composer patches-relock` and `composer patches-repatch`:
+
+```bash
+composer require --dev uams-web/patches-statamic-cms
+```
+
+The collections themselves stay with the host, as does the code that writes them. Deleting the host's own copies of the two blueprints is the host's change.
+
 ## Renamed from `statamic-redirects`
 
 This add-on was `uams-web/statamic-redirects`; that package is abandoned in favor of `uams-web/aether-redirects`. A site that required the old package changes the following:
