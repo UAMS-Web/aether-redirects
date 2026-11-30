@@ -1,4 +1,4 @@
-Written against v0.5.2.
+Written against v0.6.0.
 
 The add-on registers seven permissions in a **Redirects** group, which a role is granted in the Control Panel under *Users*, then *Permissions*. Four of them are levels of one ladder: a wider level includes every narrower one.
 

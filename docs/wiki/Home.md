@@ -1,4 +1,4 @@
-Written against v0.5.2.
+Written against v0.6.0.
 
 The Redirects add-on serves redirects for a Statamic install: a `redirects` global set answered when a page is not found, rules on redirect domains such as `uams.info`, an edge manifest built from those rules, and a Control Panel workflow in which staff request vanity URLs, short links, QR codes and tagged URLs and an approver releases them.
 

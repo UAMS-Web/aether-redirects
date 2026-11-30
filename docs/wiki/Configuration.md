@@ -1,4 +1,4 @@
-Written against v0.5.2.
+Written against v0.6.0.
 
 The add-on's settings live in `config/aether-redirects.php`. The add-on works without publishing the file; publish it to change a value:
 

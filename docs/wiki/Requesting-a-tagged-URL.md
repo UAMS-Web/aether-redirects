@@ -1,4 +1,4 @@
-Written against v0.5.2.
+Written against v0.6.0.
 
 A tagged URL is a destination plus the campaign parameters a report reads, such as `utm_source` and `utm_campaign`. A request for one can stand alone or ride on a vanity request. This guide covers both. It assumes the site is set up for tagged URLs (see [Setting up tagged URL lists](Setting-up-tagged-URL-lists.md)) and that the request screen opens (see [Your first vanity URL](Your-first-vanity-URL.md)).
 
