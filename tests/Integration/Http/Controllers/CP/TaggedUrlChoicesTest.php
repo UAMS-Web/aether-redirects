@@ -142,7 +142,7 @@ it('refuses a choice the cascade does not offer, naming the field, and saves not
     'a source from another channel list' => [['channel' => 'ch-social', 'steps' => ['source' => 'src-flyer']], 'steps.source'],
     'a source when the channel is not chosen' => [['steps' => ['source' => 'src-facebook']], 'steps.source'],
     'a medium the chosen source does not lead to' => [['channel' => 'ch-social', 'steps' => ['source' => 'src-facebook', 'medium' => 'med-other']], 'steps.medium'],
-    'a step that is not in the cascade' => [['steps' => ['colour' => 'ch-social']], 'steps.colour'],
+    'a step that is not in the cascade' => [['steps' => ['shade' => 'ch-social']], 'steps.shade'],
     'a step choice that is not text' => [['channel' => 'ch-social', 'steps' => ['source' => ['src-facebook']]], 'steps.source'],
     'steps that are not a list of choices' => [['steps' => 'src-facebook'], 'steps'],
     'an option that does not exist' => [['channel' => 'ch-social', 'steps' => ['source' => 'nope']], 'steps.source'],
@@ -223,7 +223,7 @@ it('leaves an issued URL as it was when a list or a parameter changes later', fu
 
     $issued = tcField($id, TaggedUrlRequestStore::TAGGED_URL_FIELD);
 
-    // Rename and retire options, repoint a pointer, and change the parameters
+    // Rename and retire options, re-point a pointer, and change the parameters
     tcEntry(TaggedUrlLookup::OPTIONS_COLLECTION, 'src-facebook', ['title' => 'Meta', 'value' => 'meta', 'list' => ['social-sources'], 'medium' => ['generic-media']]);
     tcEntry(TaggedUrlLookup::OPTIONS_COLLECTION, 'med-feed', ['title' => 'Feed', 'value' => 'feed', 'list' => ['facebook-media'], 'active' => false]);
     tcEntry(TaggedUrlLookup::OPTIONS_COLLECTION, 'aud-staff', ['title' => 'Staff', 'value' => 'Everyone', 'list' => ['audiences']]);

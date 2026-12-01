@@ -185,7 +185,7 @@ it('encodes the QR URL and nothing else, in every file', function (): void {
     unlink($png);
 });
 
-it('keeps the code when the destination is repointed, because it encodes the QR URL', function (): void {
+it('keeps the code when the destination is re-pointed, because it encodes the QR URL', function (): void {
     qfsContainer();
     $vanity = qfsVanity();
     test()->actingAs(qfsUser());

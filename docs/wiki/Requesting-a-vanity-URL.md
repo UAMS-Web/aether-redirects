@@ -46,7 +46,7 @@ Every request answers whether it involves Creative Services. A vanity URL must a
 
 ## A QR code
 
-Turn on the QR option and the request saves a second redirect beside the first: the same back-half with `-QR` added. The vanity redirect carries `utm_specs=text-url` and the QR redirect carries `utm_specs=qr`, so scans are counted apart from typed visits. Saving the vanity redirect with a new destination repoints its QR redirect, so a printed code never leads somewhere the text URL does not. (A pair requested with tagged URL choices keeps the destination composed for each side, so a later edit to one side does not reach the other.)
+Turn on the QR option and the request saves a second redirect beside the first: the same back-half with `-QR` added. The vanity redirect carries `utm_specs=text-url` and the QR redirect carries `utm_specs=qr`, so scans are counted apart from typed visits. Saving the vanity redirect with a new destination re-points its QR redirect, so a printed code never leads somewhere the text URL does not. (A pair requested with tagged URL choices keeps the destination composed for each side, so a later edit to one side does not reach the other.)
 
 A QR code needs a vanity domain, and the request is refused unless the `-QR` source is free as well.
 

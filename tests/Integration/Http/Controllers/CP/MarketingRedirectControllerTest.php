@@ -168,7 +168,7 @@ beforeEach(function (): void {
     // assets so the controller response is what's under test.
     test()->withoutVite();
 
-    // Repoint the file role repository at a throwaway path so persisting a test
+    // Re-point the file role repository at a throwaway path so persisting a test
     // role never writes into the Testbench skeleton's roles file.
     $rolesDir = storage_path('framework/testing/marketing-redirect-roles/'.uniqid('', true));
     File::ensureDirectoryExists($rolesDir);

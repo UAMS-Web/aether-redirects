@@ -871,7 +871,7 @@ class MarketingRedirectController extends CpController
      */
     private function rowsOnHost(array $rows, string $host): array
     {
-        // Reindexing is equivalent: every caller only iterates the rows.
+        // Re-indexing is equivalent: every caller only iterates the rows.
         // @pest-mutate-ignore:UnwrapArrayValues
         return array_values(array_filter(
             $rows,
@@ -1094,7 +1094,7 @@ class MarketingRedirectController extends CpController
     private function collisionCandidates(RedirectRequestStore $store): array
     {
         // Drop rejected rows; they are retained but never serve, so cannot conflict.
-        // Reindexing is equivalent: the detector only iterates the rows.
+        // Re-indexing is equivalent: the detector only iterates the rows.
         // @pest-mutate-ignore:UnwrapArrayValues
         return array_values(array_filter(
             $store->all(),

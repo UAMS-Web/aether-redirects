@@ -23,7 +23,7 @@ it('lists its service provider in composer.json so the host discovers it', funct
     expect($manifest['extra']['laravel']['providers'])->toContain(ServiceProvider::class);
 });
 
-it('autoloads its service provider under the UAMSWeb\\Aether\\Redirects namespace', function (): void {
+it('loads its service provider under the UAMSWeb\\Aether\\Redirects namespace', function (): void {
     // Read the PSR-4 map from composer.json
     /** @var array{autoload: array{'psr-4': array<string, string>}} $manifest */
     $manifest = json_decode((string) file_get_contents(__DIR__.'/../../composer.json'), true, flags: JSON_THROW_ON_ERROR);

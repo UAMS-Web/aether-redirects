@@ -16,7 +16,7 @@ covers(ShortCode::class);
  *
  * @command  vendor/bin/pest tests/Unit/Support/ShortCodeTest.php
  */
-it('uses lowercase letters and digits without the look-alikes 0, o, 1, l and i', function (): void {
+it('uses lowercase letters and digits without the confusable characters 0, o, 1, l and i', function (): void {
     $expected = array_values(array_diff([...range('a', 'z'), ...range('2', '9')], ['i', 'l', 'o']));
 
     expect(str_split(ShortCode::ALPHABET))->toBe(array_map(strval(...), $expected))

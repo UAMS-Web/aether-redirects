@@ -10,22 +10,48 @@
 # `phpcs` and `phpversion` are the tool and the PHP function the same ci-reusable.yml names (the phpcs job and
 # its inputs, the coverage steps), and `strtolower` is the PHP function inside the Pest mutator name
 # `UnwrapStrtolower` that the pcov-setup skill quotes (UAMS-Web/uams-claude-skills#839).
+# The repository's own names (UAMS-Web/aether-redirects#179), none of which can be reworded: the Statamic, Pest and Vite
+# tools and test helpers it names (`assertDontSee`, `fieldset`, `fieldtype`, `Stache`, `Testbench`, `paratest`, `pestphp`, `pcre`,
+# `vite`, `vitest`, `webp`), the host and site handles in the data it handles (`agec`, `uamsbaptist`, `uamshealth`, `uamsweb`,
+# `uamswp`), `lede` (the issue-writing term the issue templates use), and `targetless` (the status class the code names).
+agec
 ampcode
+assertable
 cntrl
+dont
+fieldset
+fieldsets
+fieldtype
+fieldtypes
 frontmatter
 Larastan
 laravel
+lede
 Livewire
 multisite
 Packagist
+paratest
 PCOV
+pcre
+pestphp
 phpcs
 phpstan
 phpunit
 phpversion
 sprintf
+stache
 Statamic
 strtolower
+targetless
+testbench
 UAMS
+uamsbaptist
+uamshealth
+uamsweb
+uamswp
+vite
+vites
+vitest
 wcag
+webp
 worktrees
