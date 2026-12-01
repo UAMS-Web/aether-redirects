@@ -239,7 +239,7 @@ function edgeManifestEvaluate(
     array $manifest,
     string $requestUri
 ): array {
-    // request: an unparseable target, or an untidy path, goes to the origin
+    // request: a malformed target, or an untidy path, goes to the origin
     $parts = parse_url($requestUri);
 
     if ($parts === false) {

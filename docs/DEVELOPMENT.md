@@ -29,7 +29,7 @@ composer require uams-web/aether-redirects:@dev
 
 A path repository installs by symlink where the filesystem allows it, so an edit in the checkout is live in the host with no further step. Where a symlink cannot be created Composer copies instead, and a change then needs `composer reinstall uams-web/aether-redirects`. Check which one happened: `vendor/uams-web/aether-redirects` is a symlink to the checkout, or it is not.
 
-To run the host against a worktree slot rather than the primary checkout, repoint that symlink and set it back afterwards. In PowerShell, from the host root, with the slot's absolute path in place of `<slot-path>`:
+To run the host against a worktree slot rather than the primary checkout, re-point that symlink and set it back afterwards. In PowerShell, from the host root, with the slot's absolute path in place of `<slot-path>`:
 
 ```powershell
 $link = 'vendor\uams-web\aether-redirects'

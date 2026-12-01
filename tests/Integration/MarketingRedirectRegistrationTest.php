@@ -49,7 +49,7 @@ beforeEach(function (): void {
     // A role-holding user alongside others needs Statamic Pro, the edition the host runs
     config()->set('statamic.editions.pro', true);
 
-    // Repoint the file role repository at a throwaway path so persisting a test
+    // Re-point the file role repository at a throwaway path so persisting a test
     // role never writes into the Testbench skeleton's roles file
     $rolesDir = storage_path('framework/testing/marketing-redirect-roles/'.uniqid('', true));
     File::ensureDirectoryExists($rolesDir);
@@ -166,7 +166,7 @@ it('registers the request and approval permissions', function (): void {
         ->and(Permission::get(MarketingRedirectController::APPROVE_PERMISSION))->not->toBeNull();
 });
 
-it('shows a requester the creation utility, linked and iconed, and not the review queue', function (): void {
+it('shows a requester the creation utility, linked and given an icon, and not the review queue', function (): void {
     marketingRedirectRegistrationSignIn([MarketingRedirectController::PERMISSION]);
 
     $items = marketingRedirectRegistrationNavItems();
@@ -214,7 +214,7 @@ it('shows the creation utility to a user who can request only tagged URLs', func
         ->and($items)->not->toHaveKey('Review Redirects');
 });
 
-it('shows an approver the review queue, linked and iconed, and not the creation utility', function (): void {
+it('shows an approver the review queue, linked and given an icon, and not the creation utility', function (): void {
     marketingRedirectRegistrationSignIn([MarketingRedirectController::APPROVE_PERMISSION]);
 
     $items = marketingRedirectRegistrationNavItems();

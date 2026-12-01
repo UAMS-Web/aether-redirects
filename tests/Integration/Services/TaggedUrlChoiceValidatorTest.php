@@ -124,7 +124,7 @@ it('says why a choice or a value is refused', function (): void {
         ->and(tcvErrors(['channel' => 'src-facebook']))->toBe(['channel' => ['The channel is not one this site offers.']])
         ->and(tcvErrors(['steps' => 'x']))->toBe(['steps' => ['This must be a list of choices.']])
         ->and(tcvErrors(['steps' => ['source' => 'nope']]))->toBe(['steps.source' => ['This choice is not offered at this step.']])
-        ->and(tcvErrors(['steps' => ['colour' => 'x']]))->toBe(['steps.colour' => ['This is not a step of the cascade.']])
+        ->and(tcvErrors(['steps' => ['shade' => 'x']]))->toBe(['steps.shade' => ['This is not a step of the cascade.']])
         ->and(tcvErrors(['lists' => ['social-sources' => 'src-facebook']]))->toBe(['lists.social-sources' => ['No tagged URL parameter reads this list.']])
         ->and(tcvErrors(['lists' => ['audiences' => 'src-facebook']]))->toBe(['lists.audiences' => ['This choice is not in the list.']])
         ->and(tcvErrors(['custom_values' => ['x' => 'a']]))->toBe(['custom_values.x' => ['No tagged URL parameter reads this value.']]);

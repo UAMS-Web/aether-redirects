@@ -13,7 +13,7 @@ use UAMSWeb\Aether\Redirects\Support\QrRedirect;
 /**
  * Keeps a vanity redirect and its `-QR` redirect pointing at one destination (UAMS-Web/aether-redirects#14).
  *
- * Saving the vanity redirect with a new destination repoints the QR redirect to it, so a printed
+ * Saving the vanity redirect with a new destination re-points the QR redirect to it, so a printed
  * code never leads somewhere the text URL beside it does not. Each keeps its own tracking value.
  */
 final readonly class SyncQrRedirect
@@ -34,7 +34,7 @@ final readonly class SyncQrRedirect
         }
 
         // A pair requested with tagged URL choices holds a destination composed for each side, which
-        // repointing one from the other would undo (UAMS-Web/aether-redirects#125)
+        // re-pointing one from the other would undo (UAMS-Web/aether-redirects#125)
         if (is_array($vanity->get(MarketingRedirect::TAGGED_CHOICES_FIELD))) {
             return;
         }

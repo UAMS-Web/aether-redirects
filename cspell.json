@@ -14,7 +14,71 @@
         }
     ],
     "dictionaries": ["project-words"],
-    "overrides": [],
+    "overrides": [
+        // Package, vendor and command names in the files that name them: none of them can be reworded
+        // (american-english-prose, first category). `analyse` is PHPStan's own subcommand, and
+        // `patches-relock` a cweagans/composer-patches command.
+        {
+            "filename": [
+                "composer.json",
+                "patches.json",
+                "patches.lock.json",
+                "phpstan.neon.dist",
+                ".github/**",
+                "AGENTS.md",
+                "README.md",
+                "docs/DEVELOPMENT.md",
+                "docs/wiki/Blueprints-and-collections.md"
+            ],
+            "words": ["analyse", "cweagans", "driftingly", "fpdf", "khanamiryan", "passthru", "phar", "pixelfear", "qrcode", "relock", "setasign", "shivammathur", "uniqid"]
+        },
+        // PostScript operators and the PDF and QR libraries the QR writers and their tests name.
+        {
+            "filename": [
+                "src/Qr/EpsWriter.php",
+                "src/Qr/PdfWriter.php",
+                "tests/Support/QrFileReaders.php",
+                "tests/Unit/Qr/QrFilesTest.php",
+                "tests/Integration/Http/Controllers/CP/QrCodeDownloadTest.php"
+            ],
+            "words": ["epsf", "fpdf", "rectfill", "setgray", "showpage", "zxing"]
+        },
+        // PHP-Parser node names, a package and a paratest message escape in the guard scripts.
+        {
+            "filename": ["scripts/check-parallel-safe-tests.php", "scripts/check-slowest-class.php"],
+            "words": ["encapsed", "mitydigital", "narrowings", "nparatest", "nullsafe", "sitemapamic", "vararg"]
+        },
+        // The short-code alphabet and its look-alike exclusions.
+        {
+            "filename": ["src/Support/ShortCode.php", "tests/Unit/Support/ShortCodeTest.php", "tests/Integration/Http/Controllers/CP/ShortLinkTest.php"],
+            "words": ["abcdefghjkmnpqrstuvwxyz", "abci", "abcl", "abco", "hjkmnp", "unlist"]
+        },
+        // A WordPress function the comments compare against, and Laravel and Statamic method names.
+        {
+            "filename": ["src/Support/RedirectPattern.php", "tests/Unit/Support/RedirectPatternTest.php", "src/ServiceProvider.php", "src/Console/Commands/MigrateRedirectDomainHosts.php"],
+            "words": ["entr", "renderable", "trailingslashit"]
+        },
+        // Variable and collection names in the tests that build entries without a localization or a route.
+        {
+            "filename": ["tests/Integration/Http/NotFoundRedirectsTest.php", "tests/Integration/Services/RedirectDomainRulesTest.php"],
+            "words": ["unlocalized", "unrouted"]
+        },
+        // Percent-encoded slashes in URLs (`%2Fflu`, `%2Fwalk`), and a spreadsheet function name.
+        {
+            "filename": [
+                "docs/DECISIONS.md",
+                "docs/wiki/Requesting-a-tagged-URL.md",
+                "docs/wiki/Setting-up-tagged-URL-lists.md",
+                "tests/Integration/Http/Controllers/CP/TaggedVanityRequestTest.php"
+            ],
+            "words": ["fflu", "fwalk", "iferror"]
+        },
+        // The Blade `@vites` directive.
+        {
+            "filename": ["tests/Integration/Http/Controllers/CP/MarketingRedirectControllerTest.php", "tests/Integration/ServiceProviderTest.php"],
+            "words": ["vites"]
+        }
+    ],
     // scripts/spell.mjs reads files with --dot so .github/ and .githooks/ are checked, which also makes
     // every other dot-path reachable. Each exclusion below is deliberate.
     // .claude/, .agents/ and .cursor/ hold the files the sync writes: their spelling is checked at
@@ -29,6 +93,7 @@
         "vendor/**",
         "public/build/**",
         "public/vendor/**",
+        "resources/dist/**",
         "build/**",
         "dist/**",
         "storage/**",

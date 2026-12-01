@@ -22,7 +22,7 @@ namespace UAMSWeb\Aether\Redirects\Support;
  *     original-case URI, while the match that found it is case-insensitive.
  *   - Case folding is byte-wise, matching SRM's `strtolower()`. This class does
  *     offset arithmetic against the un-folded URI, and only a byte-length-stable
- *     fold keeps those offsets aligned; multibyte folding does not.
+ *     fold keeps those offsets aligned; multi-byte folding does not.
  *
  * One behavior deliberately diverges. SRM skips capture substitution whenever the
  * target passes `filter_var($target, FILTER_VALIDATE_URL)`, so an absolute-URL

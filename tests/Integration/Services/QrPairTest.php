@@ -25,7 +25,7 @@ covers(QrRequestWriter::class, SyncQrRedirect::class, QrPairFinder::class, Redir
 
 /**
  * Tests for the pair a vanity URL and its `-QR` redirect make (UAMS-Web/aether-redirects#111): the writer saves
- * both, and the two are approved, rejected and repointed together.
+ * both, and the two are approved, rejected and re-pointed together.
  *
  * @command  vendor/bin/pest tests/Integration/Services/QrPairTest.php
  */
@@ -256,7 +256,7 @@ it('leaves a pair that is already reviewed as it is when its twin is approved', 
         ->and(qrStored($qr, 'reviewed_by'))->toBe('someone');
 });
 
-it('repoints the QR redirect when the vanity redirect is saved with a new destination', function (): void {
+it('re-points the QR redirect when the vanity redirect is saved with a new destination', function (): void {
     qrPair('/flu');
     $vanity = (string) qrIdOf('uams.info', '/flu');
     $qr = (string) qrIdOf('uams.info', '/flu-QR');
@@ -277,7 +277,7 @@ it('keeps the vanity redirect tagged as the text URL when an editor saves it wit
         ->and(qrStored((string) qrIdOf('uams.info', '/flu-QR'), 'target_url'))->toBe('https://www.uams.edu/clinics/flu?utm_specs=qr');
 });
 
-it('repoints a QR redirect that has already been approved', function (): void {
+it('re-points a QR redirect that has already been approved', function (): void {
     qrPair('/flu');
     $vanity = (string) qrIdOf('uams.info', '/flu');
 
@@ -331,7 +331,7 @@ it('names the conflicting redirect without a destination when it has none', func
     expect(qrPair('/flu'))->toBe('A redirect from uams.info/flu-qr already exists within an overlapping validity window.');
 });
 
-it('does not repoint a QR redirect of another domain or another source when the vanity redirect has none of its own', function (): void {
+it('does not re-point a QR redirect of another domain or another source when the vanity redirect has none of its own', function (): void {
     qrPair('/flu');
     qrDelete((string) qrIdOf('uams.info', '/flu-QR'));
 

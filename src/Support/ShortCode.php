@@ -8,7 +8,7 @@ use UAMSWeb\Aether\Redirects\Exceptions\CodeGenerationException;
 
 /**
  * The generated code of a short link on `go.uams.edu` (UAMS-Web/aether-redirects#84):
- * 6 characters drawn from lowercase letters and digits with the look-alikes `0`,
+ * 6 characters drawn from lowercase letters and digits with the confusable characters `0`,
  * `o`, `1`, `l` and `i` removed.
  *
  * Drawn by the same {@see RandomCode} helper as {@see BackHalf}, as the decision on

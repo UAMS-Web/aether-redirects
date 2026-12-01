@@ -94,7 +94,7 @@ parameters:
     ignoreErrors:
         # Pest's uses() applies this trait to test files, which PHPStan cannot see,
         # so it reports the trait as unused. Its logic is in StacheIsolation, which
-        # is analysed.
+        # is analyzed.
         -
             identifier: trait.unused
             path: tests/Support/IsolatesStache.php

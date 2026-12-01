@@ -16,7 +16,7 @@ use Statamic\Facades\Stache;
  * the local search indexes in this process's own throwaway directory for one
  * test, and puts them back after.
  *
- * Statamic's `PreventsSavingStacheItemsToDisk` reroots every store to one
+ * Statamic's `PreventsSavingStacheItemsToDisk` re-roots every store to one
  * `tests/__fixtures__/dev-null` directory that every worker shares and each
  * worker deletes in its tear-down, so two files using it under `--parallel` can
  * delete each other's items mid-test. This roots them under
