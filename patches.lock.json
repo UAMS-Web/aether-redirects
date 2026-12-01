@@ -1,22 +1,12 @@
 {
-    "_hash": "fbdb5a1be611df21d99ec6093ad7d1243929b329ec88d1a1ded59c1bd9e476b4",
+    "_hash": "d71b6b0158a19aabdc5c6b812a1a04ab31151c53a3605067273908479b201aec",
     "patches": {
         "orchestra/testbench-core": [
             {
                 "package": "orchestra/testbench-core",
                 "description": "Give each parallel test worker its own service manifest (temporary; see UAMS-Web/patches-orchestra-testbench-core#1)",
                 "url": "vendor/uams-web/patches-orchestra-testbench-core/patches/testbench-parallel-services-manifest.patch",
-                "sha256": "3b11ccf5e85002a2f2255f727806684e764e1c887698c65ebc2266c74e3bff46",
-                "depth": 1,
-                "extra": {
-                    "provenance": "patches-file:patches.json"
-                }
-            },
-            {
-                "package": "orchestra/testbench-core",
-                "description": "Give each parallel test worker its own package manifest under Pest (temporary; see UAMS-Web/patches-orchestra-testbench-core#5)",
-                "url": "vendor/uams-web/patches-orchestra-testbench-core/patches/testbench-parallel-packages-manifest.patch",
-                "sha256": "dbcb949848fb6bf9cd010f13b0b4224c4b9f067a988d603798cdef7d2884eb72",
+                "sha256": "8ebdb49bf31fa48b5a9e0b815d2133ab5d7a8155f1b22df340cf8207cef9c6f1",
                 "depth": 1,
                 "extra": {
                     "provenance": "patches-file:patches.json"
@@ -28,7 +18,7 @@
                 "package": "laravel/framework",
                 "description": "Tolerate a lost facade stub rename on Windows (temporary; see UAMS-Web/patches-orchestra-testbench-core#6)",
                 "url": "vendor/uams-web/patches-orchestra-testbench-core/patches/laravel-facade-stub-rename.patch",
-                "sha256": "0b71155dab700763aaa6a32156adbe2c1ab2ab4381744d9277e2213905a25163",
+                "sha256": "491022a3a4977b9ab33597d71cd5dcd4c6ccfe69529b33b0aabee0df5090ee80",
                 "depth": 1,
                 "extra": {
                     "provenance": "patches-file:patches.json"
