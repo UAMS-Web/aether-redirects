@@ -25,6 +25,14 @@ updates:
     target-branch: main
     schedule:
       interval: weekly
+    # Hold, not policy: `statamic/cms` stops at 6.43.x until the Statamic Forms 2.0
+    # questions are settled (decided 2026-12-02). Updates through 6.43.x still arrive.
+    # Remove this entry to resume updates; an ignored dependency also leaves the group
+    # below, so its pull request is no longer part of `composer-minor-and-patch`.
+    ignore:
+      - dependency-name: statamic/cms
+        versions:
+          - ">= 6.44.0"
     groups:
       composer-minor-and-patch:
         update-types:
