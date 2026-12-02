@@ -34,7 +34,7 @@
     },
     "extra": {
         "statamic": {
-            "name": "Redirects",
+            "name": "Aether Redirects",
             "description": "Redirect rules, redirect domains and a marketing-redirect workflow."
         },
         "laravel": {
