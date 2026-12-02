@@ -175,7 +175,7 @@ it("carries a request's values as given", function (): void {
 
     expect([$request->destination, $request->channel, $request->steps, $request->lists, $request->custom, $request->fields, $request->suppressUtm])
         ->toBe(['https://uams.edu/', 'c', ['source' => 's'], ['l' => 'o'], ['source' => 'x'], ['f' => 'v'], true])
-        ->and((new TaggedUrlRequest('https://uams.edu/'))->suppressUtm)->toBeFalse();
+        ->and(new TaggedUrlRequest('https://uams.edu/')->suppressUtm)->toBeFalse();
 });
 
 it('lists the cascade steps an enabled parameter reads, in cascade order', function (): void {
