@@ -135,7 +135,6 @@ return RectorConfig::configure()
         codingStyle: true,
         typeDeclarations: true,
         privatization: true,
-        earlyReturn: true,
     )
     // The LOWEST PHP version the repository supports, from
     // composer.json's `php` constraint or the plugin header's `Requires PHP`.
