@@ -13,7 +13,6 @@ use Statamic\Entries\Collection as StatamicCollection;
 use Statamic\Facades\Blueprint as BlueprintFacade;
 use Statamic\Facades\Collection;
 use Statamic\Facades\CP\Nav;
-use Statamic\Facades\Fieldset;
 use Statamic\Facades\GlobalSet;
 use Statamic\Facades\Permission;
 use Statamic\Facades\Role;
@@ -72,9 +71,6 @@ beforeEach(function (): void {
     $blueprint = 'collections/redirect_domains/redirect_domain.yaml';
     File::ensureDirectoryExists(dirname(BlueprintFacade::directory().'/'.$blueprint));
     File::copy(__DIR__.'/../Fixtures/blueprints/'.$blueprint, BlueprintFacade::directory().'/'.$blueprint);
-
-    File::ensureDirectoryExists(Fieldset::directory());
-    File::copy(__DIR__.'/../Fixtures/fieldsets/uamsweb_common.yaml', Fieldset::directory().'/uamsweb_common.yaml');
 
     $path = __DIR__.'/../Fixtures/redirect_domains.yaml';
     $store = Stache::store('collections');

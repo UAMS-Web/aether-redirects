@@ -58,8 +58,8 @@ it('keeps every field handle the host blueprints had', function (string $collect
         throw new LogicException("The {$collection} collection served no {$blueprint} blueprint.");
     }
 
-    // Read the handles from the blueprint's own contents: a field it imports from the host's
-    // `uamsweb_common` fieldset resolves only in the host, so the resolved fields cannot be listed here
+    // Read the handles from the blueprint's own contents: a field it imports from `aether-shared`'s
+    // `uamsweb_common` fieldset is a reference here, so the resolved fields are not listed
     $found = [];
     $contents = $served->contents();
     array_walk_recursive($contents, function (mixed $value, int|string $key) use (&$found): void {
