@@ -48,7 +48,8 @@
         "php": "^8.4",
         "bacon/bacon-qr-code": "^3.1",
         "setasign/fpdf": "^1.9",
-        "statamic/cms": "^6.40"
+        "statamic/cms": "^6.40",
+        "uams-web/aether-shared": ">=0.3 <1.0"
     },
     "require-dev": {
         "cweagans/composer-patches": "^2.0",

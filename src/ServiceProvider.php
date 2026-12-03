@@ -219,7 +219,7 @@ class ServiceProvider extends AddonServiceProvider
      * directory, as `globals/<handle>.yaml`, so an add-on namespace cannot serve it.
      * A fallback can: Statamic uses it only when that file is absent, so a host that
      * keeps or saves its own copy, as the Control Panel's blueprint editor does,
-     * overrides this one. Its `target_url` field reads the host's `uamsweb_common`
+     * overrides this one. Its `target_url` field reads `aether-shared`'s `uamsweb_common`
      * fieldset, as the redirect domains blueprint does.
      */
     private function provideRedirectsBlueprint(): void

@@ -19,12 +19,6 @@ use UAMSWeb\Aether\Redirects\Tests\Support\IsolatesStache;
 // Stache-isolated: each test points the blueprint and fieldset directories at its own.
 uses(IsolatesStache::class);
 
-// The rows' target URL field is imported from the host's common fieldset
-beforeEach(function (): void {
-    File::ensureDirectoryExists(Fieldset::directory());
-    File::copy(__DIR__.'/../../Fixtures/fieldsets/uamsweb_common.yaml', Fieldset::directory().'/uamsweb_common.yaml');
-});
-
 /**
  * The `redirects` global set's blueprint, which this package serves when the host
  * has none of its own (UAMS-Web/uams-statamic#398).
@@ -102,10 +96,8 @@ it('declares every field the engine reads from a redirect row', function (): voi
     );
 });
 
-it("reads the target URL field from the host's common fieldset", function (): void {
-
-    expect(redirectRowFields()['target_url']->type())->toBe('text')
-        ->and(redirectRowFields()['target_url']->get('input_type'))->toBe('url');
+it("reads the target URL field from aether-shared's common fieldset", function (): void {
+    expect(redirectRowFields()['target_url']->type())->toBe('url');
 });
 
 it('offers each response code as a string, with the default among them', function (): void {

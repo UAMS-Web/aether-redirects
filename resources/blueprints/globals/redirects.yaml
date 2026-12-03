@@ -102,7 +102,7 @@ tabs:
                               target_type: 'equals entry'
                         -
                           handle: target_url
-                          field: uamsweb_common.url
+                          field: aether-shared::uamsweb_common.url
                           config:
                             display: 'Target URL (Redirect To)'
                             validate:

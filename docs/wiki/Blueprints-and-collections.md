@@ -11,7 +11,7 @@ The add-on serves some blueprints itself and leaves the rest to the site. A glob
 | `collections/redirect_domains/redirect_domain` | The host has registered the `statamic-blueprint-namespace-slash` patch. |
 | `collections/redirect_hosts/redirect_host` | The host has registered the same patch. |
 
-The `redirects` blueprint's `target_url` field reads the site's `uamsweb_common` fieldset, as the redirect domains blueprint does.
+The `redirects` blueprint's `target_url` field reads the `uamsweb_common` fieldset of `aether-shared`, as the redirect domains blueprint does.
 
 Without the patch a collection lists no blueprints and fails with `Undefined array key 0`. The patch package is a development requirement of the add-on, and `cweagans/composer-patches` applies a patch only from the root package, so the host requires `uams-web/patches-statamic-cms` and registers the patch in its own `patches.json` or `extra.patches`, then runs `composer patches-relock` and `composer patches-repatch`.
 
