@@ -8,6 +8,7 @@ use Illuminate\Foundation\Application;
 use Statamic\Addons\Manifest;
 use Statamic\Testing\AddonTestCase;
 use UAMSWeb\Aether\Redirects\ServiceProvider;
+use UAMSWeb\Aether\Redirects\Tests\Support\UrlFieldtype;
 use UAMSWeb\Aether\Shared\ServiceProvider as SharedServiceProvider;
 
 /**
@@ -55,6 +56,9 @@ abstract class TestCase extends AddonTestCase
         }
 
         parent::setUp();
+
+        // Offer the `url` fieldtype the shared fieldset names, which the site provides
+        UrlFieldtype::register();
     }
 
     /**
