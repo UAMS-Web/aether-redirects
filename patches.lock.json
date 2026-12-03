@@ -1,18 +1,6 @@
 {
-    "_hash": "9f5f1e5905506619be19fcb9c484007fa652b2c522c4516b38a180edc3d3e57f",
+    "_hash": "ce159fbd5a0f84ff35e84dddcc1bd35c6638db1ce8cad557d49e0f75efd33fae",
     "patches": {
-        "orchestra/testbench-core": [
-            {
-                "package": "orchestra/testbench-core",
-                "description": "Give each parallel test worker its own service manifest (temporary; see UAMS-Web/patches-orchestra-testbench-core#1)",
-                "url": "vendor/uams-web/patches-orchestra-testbench-core/patches/testbench-parallel-services-manifest.patch",
-                "sha256": "8ebdb49bf31fa48b5a9e0b815d2133ab5d7a8155f1b22df340cf8207cef9c6f1",
-                "depth": 1,
-                "extra": {
-                    "provenance": "patches-file:patches.json"
-                }
-            }
-        ],
         "laravel/framework": [
             {
                 "package": "laravel/framework",
