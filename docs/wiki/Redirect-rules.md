@@ -1,4 +1,4 @@
-Written against v0.6.0.
+Written against v0.6.1.
 
 A redirect rule is one row of the `redirects` global set, or one entry of the `redirect_domains` collection. This page lists the fields, the order rules are tried in, what a matched rule does, and the Antlers tag that reads them. For steps, see [Writing redirect rules](Writing-redirect-rules.md).
 

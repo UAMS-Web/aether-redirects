@@ -1,4 +1,4 @@
-Written against v0.6.0.
+Written against v0.6.1.
 
 The add-on ships the code and several blueprints. The collections and global sets that hold the data belong to the site. This page lists what the site creates and which part of the add-on needs it.
 

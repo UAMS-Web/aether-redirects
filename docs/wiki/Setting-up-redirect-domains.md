@@ -1,4 +1,4 @@
-Written against v0.6.0.
+Written against v0.6.1.
 
 A redirect domain is a host that is not a Statamic site, such as `uams.info`, whose requests this application answers. Two collections hold the data: the domain list, `redirect_hosts`, with one record per trusted domain, and `redirect_domains`, with the rules. This guide sets both up. It assumes the add-on is installed (see [Installation (README)](https://github.com/UAMS-Web/aether-redirects#installation)) and that the host has registered the `statamic-blueprint-namespace-slash` patch from `uams-web/patches-statamic-cms`, which lets Statamic read the add-on's collection blueprints (see [Blueprints and collections](Blueprints-and-collections.md)).
 

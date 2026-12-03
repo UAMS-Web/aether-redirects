@@ -1,4 +1,4 @@
-Written against v0.6.0.
+Written against v0.6.1.
 
 A short link is a redirect on `go.uams.edu` whose source is a generated six-character code, for a link that does not involve Creative Services. It assumes the request screen opens (see [Your first vanity URL](Your-first-vanity-URL.md)) and that `go.uams.edu` has a record in the domain list (see [Setting up redirect domains](Setting-up-redirect-domains.md)). The requester holds *Create short links* (see [Permissions](Permissions.md)).
 
