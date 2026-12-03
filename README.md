@@ -6,7 +6,7 @@ The [wiki](https://github.com/UAMS-Web/aether-redirects/wiki) covers setting up 
 
 ## Requirements
 
-PHP 8.4 or later and Statamic 6.40 or later.
+PHP 8.4 or later, Statamic 6.40 or later, and `uams-web/aether-shared` 0.3 or later, which Composer installs with the add-on.
 
 ## Installation
 
