@@ -65,6 +65,12 @@ jobs:
       mutate-paths: src
       # The changed-file mutation run for a large change outlasts the 45-minute default (UAMS-Web/aether-redirects#125).
       mutate-timeout-minutes: 240
+      # The changed-tests report: a pull request's changed test files run against the base branch's
+      # source, one report line per file. It reports and never gates. Only `tests/Unit` is named:
+      # which other directories run without a host application is not measured
+      # (UAMS-Web/aether-redirects#211).
+      changed-tests: true
+      changed-tests-paths: tests/Unit
 
   # The chain checks the emoji sweep; it does not check the decision log.
   decision-log:
