@@ -1,5 +1,3 @@
-Written against v0.6.1.
-
 By the end of this page a vanity URL such as `uams.info/flu` redirects to a UAMS page: one person requested it and another approved it. It assumes the add-on is installed (see [Installation (README)](https://github.com/UAMS-Web/aether-redirects#installation)) and that the site is set up for redirect domains (see [Setting up redirect domains](Setting-up-redirect-domains.md)), with `uams.info` in the domain list.
 
 **Note:** nobody approves their own request, so this needs two users: one who holds *Request vanity URLs* (or a wider request permission) and one who holds *Approve marketing redirects*. See [Permissions](Permissions.md).

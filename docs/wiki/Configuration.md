@@ -1,5 +1,3 @@
-Written against v0.6.1.
-
 The add-on's settings live in `config/aether-redirects.php`. The add-on works without publishing the file; publish it to change a value:
 
 ```bash

@@ -1,5 +1,3 @@
-Written against v0.6.1.
-
 A redirect rule says that a path goes to a target. This guide adds rules to the `redirects` global set, which answers a page that is not found. Rules on a redirect domain are entries of `redirect_domains` and take the same fields (see [Setting up redirect domains](Setting-up-redirect-domains.md)). It assumes the `redirects` global set exists (see [Setting up a site](Setting-up-a-site.md)).
 
 The add-on answers a request that is about to render a `404`, before the 404 page. A path that has content is not redirected by these rules. Control Panel and API requests are never answered.
