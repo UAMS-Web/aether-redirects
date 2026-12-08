@@ -1,5 +1,3 @@
-Written against v0.6.1.
-
 The add-on registers three Artisan commands.
 
 ## `redirects:edge-manifest`

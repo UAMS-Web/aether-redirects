@@ -1,5 +1,3 @@
-Written against v0.6.1.
-
 The add-on serves some blueprints itself and leaves the rest to the site. A global set's blueprint has a fallback hook, which the add-on uses. A collection's entry blueprints are read from an add-on directory only with the `statamic-blueprint-namespace-slash` patch from `uams-web/patches-statamic-cms`, so the add-on serves the `redirect_domains` and `redirect_hosts` blueprints to a host that registers the patch and ships the rest as reference files to copy.
 
 ## Served by the add-on

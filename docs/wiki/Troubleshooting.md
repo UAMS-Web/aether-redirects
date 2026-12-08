@@ -1,5 +1,3 @@
-Written against v0.6.1.
-
 One entry per symptom, as it is met: the message or behavior, its cause, and the fix.
 
 - [A rule in the `redirects` global set does nothing](#a-rule-in-the-redirects-global-set-does-nothing)

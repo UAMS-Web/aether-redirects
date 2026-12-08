@@ -1,5 +1,3 @@
-Written against v0.6.1.
-
 A tagged URL is a destination plus the campaign parameters a report reads. This page sets up the lists a requester chooses them from, and the parameters a tagged URL carries, so that editors add, change and retire entries in the Control Panel and no code changes. The add-on ships the mechanism and no data: its repository is public and the lists are the site's own content.
 
 It assumes the add-on is installed (see [Installation (README)](https://github.com/UAMS-Web/aether-redirects#installation)).

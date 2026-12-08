@@ -1,5 +1,3 @@
-Written against v0.6.1.
-
 The Redirects add-on serves redirects for a Statamic install: a `redirects` global set answered when a page is not found, rules on redirect domains such as `uams.info`, an edge manifest built from those rules, and a Control Panel workflow in which staff request vanity URLs, short links, QR codes and tagged URLs and an approver releases them.
 
 This wiki holds the long-form documentation. The [README](https://github.com/UAMS-Web/aether-redirects#readme) keeps the requirements, the installation and the notes for a site that used the old package name.
