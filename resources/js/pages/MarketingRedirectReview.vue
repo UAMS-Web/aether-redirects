@@ -114,7 +114,7 @@ async function confirmReject(row) {
     <Head :title="__('Review Redirects')" />
 
     <div class="max-w-4xl mx-auto" data-max-width-wrapper>
-        <Header :title="__('Review Redirects')" icon="flag" />
+        <Header :title="__('Review Redirects')" icon="checkbox" />
 
         <div
             v-if="flash"

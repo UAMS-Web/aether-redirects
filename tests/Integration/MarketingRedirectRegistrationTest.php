@@ -21,6 +21,7 @@ use Statamic\Facades\Stache;
 use Statamic\Facades\User;
 use Statamic\Globals\Variables;
 use Statamic\Stache\Stores\CollectionsStore;
+use Statamic\Statamic as StatamicApplication;
 use UAMSWeb\Aether\Redirects\Http\Controllers\CP\MarketingRedirectController;
 use UAMSWeb\Aether\Redirects\ServiceProvider;
 use UAMSWeb\Aether\Redirects\Services\MarketingRedirectStore;
@@ -148,9 +149,29 @@ function marketingRedirectRegistrationNavItems(): array
         /** @var string $label */
         $label = $item->display();
         $items[$label] = $item;
+
+        // Key each child by its label too, so a test reads a screen wherever it sits
+        $children = $item->children() ?? [];
+        Assert::assertIsIterable($children);
+
+        foreach ($children as $child) {
+            Assert::assertInstanceOf(NavItem::class, $child);
+
+            /** @var string $childLabel */
+            $childLabel = $child->display();
+            $items[$childLabel] = $child;
+        }
     }
 
     return $items;
+}
+
+/**
+ * The icon directory of the `statamic/cms` this run installed.
+ */
+function marketingRedirectRegistrationIconDirectory(): string
+{
+    return dirname((string) new ReflectionClass(StatamicApplication::class)->getFileName(), 2).'/resources/svg/icons';
 }
 
 it('registers the permission to manage redirect domains with a label', function (): void {
@@ -162,7 +183,7 @@ it('registers the request and approval permissions', function (): void {
         ->and(Permission::get(MarketingRedirectController::APPROVE_PERMISSION))->not->toBeNull();
 });
 
-it('shows a requester the creation utility, linked and given an icon, and not the review queue', function (): void {
+it('shows a requester the entry and the request form, each linked and given an icon, and not the review queue', function (): void {
     marketingRedirectRegistrationSignIn([MarketingRedirectController::PERMISSION]);
 
     $items = marketingRedirectRegistrationNavItems();
@@ -170,8 +191,10 @@ it('shows a requester the creation utility, linked and given an icon, and not th
     expect($items)->toHaveKey('Marketing Redirects')
         ->and($items)->not->toHaveKey('Review Redirects')
         ->and($items['Marketing Redirects']->section())->toBe('Tools')
-        ->and($items['Marketing Redirects']->url())->toBe(cp_route('marketing-redirects.create'))
-        ->and($items['Marketing Redirects']->icon())->toContain('hyperlink');
+        ->and($items['Marketing Redirects']->url())->toBe(cp_route('marketing-redirects.index'))
+        ->and($items['Marketing Redirects']->icon())->toBe('link')
+        ->and($items['Request a Redirect']->url())->toBe(cp_route('marketing-redirects.create'))
+        ->and($items['Request a Redirect']->icon())->toBe('share-link');
 });
 
 it('shows the creation utility to a user who can request only generated vanity URLs', function (): void {
@@ -210,16 +233,58 @@ it('shows the creation utility to a user who can request only tagged URLs', func
         ->and($items)->not->toHaveKey('Review Redirects');
 });
 
-it('shows an approver the review queue, linked and given an icon, and not the creation utility', function (): void {
+it('shows an approver the entry and the review queue, each linked and given an icon, and not the request form', function (): void {
     marketingRedirectRegistrationSignIn([MarketingRedirectController::APPROVE_PERMISSION]);
 
     $items = marketingRedirectRegistrationNavItems();
 
     expect($items)->toHaveKey('Review Redirects')
-        ->and($items)->not->toHaveKey('Marketing Redirects')
-        ->and($items['Review Redirects']->section())->toBe('Tools')
+        ->and($items)->toHaveKey('Marketing Redirects')
+        ->and($items)->not->toHaveKey('Request a Redirect')
         ->and($items['Review Redirects']->url())->toBe(cp_route('marketing-redirects.review'))
-        ->and($items['Review Redirects']->icon())->toContain('flag');
+        ->and($items['Review Redirects']->icon())->toBe('checkbox');
+});
+
+it('nests the screens under the Marketing Redirects entry', function (): void {
+    marketingRedirectRegistrationSignIn([MarketingRedirectController::PERMISSION, MarketingRedirectController::APPROVE_PERMISSION]);
+
+    $items = marketingRedirectRegistrationNavItems();
+    $children = [];
+
+    // Read the labels of the entry's children
+    $entryChildren = $items['Marketing Redirects']->children();
+    Assert::assertIsIterable($entryChildren);
+
+    foreach ($entryChildren as $child) {
+        Assert::assertInstanceOf(NavItem::class, $child);
+        $children[] = $child->display();
+    }
+
+    expect($children)->toBe(['Request a Redirect', 'Review Redirects']);
+});
+
+it('gives every navigation item an icon that is a file in the installed Statamic icon set', function (): void {
+    marketingRedirectRegistrationSignIn([MarketingRedirectController::PERMISSION, MarketingRedirectController::APPROVE_PERMISSION]);
+
+    $iconDirectory = marketingRedirectRegistrationIconDirectory();
+    $items = marketingRedirectRegistrationNavItems();
+
+    expect($items)->toHaveCount(3);
+
+    foreach ($items as $label => $item) {
+        $icon = $item->icon();
+        Assert::assertIsString($icon, "{$label} has no icon");
+
+        expect(is_file($iconDirectory.'/'.$icon.'.svg'))->toBeTrue("{$label} icon `{$icon}` is not in {$iconDirectory}");
+    }
+});
+
+it('names icons from the installed set for the landing page', function (): void {
+    $iconDirectory = marketingRedirectRegistrationIconDirectory();
+
+    foreach ([MarketingRedirectController::ICON, MarketingRedirectController::ICON_REQUEST, MarketingRedirectController::ICON_REVIEW] as $icon) {
+        expect(is_file($iconDirectory.'/'.$icon.'.svg'))->toBeTrue("icon `{$icon}` is not in {$iconDirectory}");
+    }
 });
 
 it('shows neither item to a user holding neither permission', function (): void {

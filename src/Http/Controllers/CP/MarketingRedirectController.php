@@ -114,9 +114,74 @@ class MarketingRedirectController extends CpController
     public const string SHORT_LINK_PERMISSION = 'create short links';
 
     /**
+     * The permissions that open the request form: holding any one of them shows the screen.
+     *
+     * @var list<string>
+     */
+    public const array REQUEST_PERMISSIONS = [
+        self::PERMISSION,
+        self::CUSTOM_VANITY_PERMISSION,
+        self::VANITY_PERMISSION,
+        self::TAGGED_PERMISSION,
+        self::SHORT_LINK_PERMISSION,
+    ];
+
+    /**
+     * The icon of the Marketing Redirects entry and its landing page (UAMS-Web/aether-redirects#221).
+     *
+     * An icon name is a file in Statamic's `resources/svg/icons/`; a name that is not one renders no icon.
+     */
+    public const string ICON = 'link';
+
+    /**
+     * The icon of the request form's navigation child and landing card.
+     */
+    public const string ICON_REQUEST = 'share-link';
+
+    /**
+     * The icon of the review queue's navigation child and landing card.
+     */
+    public const string ICON_REVIEW = 'checkbox';
+
+    /**
      * The `kind` a submission carries to request a tagged URL alone (UAMS-Web/aether-redirects#18).
      */
     public const string KIND_TAGGED = 'tagged';
+
+    /**
+     * Render the landing page: a card for each screen the user may open (UAMS-Web/aether-redirects#221).
+     */
+    public function overview(): InertiaResponse
+    {
+        $screens = [];
+
+        // The request form shows to anyone who may request or make a redirect, as its own screen does
+        if (Gate::any(self::REQUEST_PERMISSIONS)) {
+            $screens[] = [
+                'title' => __('Request a redirect'),
+                'description' => __('Request a redirect, a vanity URL, a tagged URL or a short link.'),
+                'url' => cp_route('marketing-redirects.create'),
+                'icon' => self::ICON_REQUEST,
+            ];
+        }
+
+        // The review queue shows to approvers only
+        if (Gate::allows(self::APPROVE_PERMISSION)) {
+            $screens[] = [
+                'title' => __('Review Redirects'),
+                'description' => __('Approve or reject the requests that await approval.'),
+                'url' => cp_route('marketing-redirects.review'),
+                'icon' => self::ICON_REVIEW,
+            ];
+        }
+
+        // A user who may open neither screen has no reason to open the page
+        abort_if($screens === [], 403);
+
+        return Inertia::render('aether-redirects::MarketingRedirectIndex', [
+            'screens' => $screens,
+        ]);
+    }
 
     /**
      * Render the marketing-redirect creation screen.
@@ -124,7 +189,7 @@ class MarketingRedirectController extends CpController
     public function create(): InertiaResponse
     {
         // Only staff who can request redirects, vanity URLs or tagged URLs, or make short links, may open the utility.
-        abort_unless(Gate::any([self::PERMISSION, self::CUSTOM_VANITY_PERMISSION, self::VANITY_PERMISSION, self::TAGGED_PERMISSION, self::SHORT_LINK_PERMISSION]), 403);
+        abort_unless(Gate::any(self::REQUEST_PERMISSIONS), 403);
 
         // Hand the Vue screen its POST targets, the redirect-type options, the
         // domains a request can be made for and what this user may make.
@@ -191,7 +256,7 @@ class MarketingRedirectController extends CpController
         }
 
         // Validate the raw submission before building the typed model.
-        $validated = $this->validateInput($request);
+        $validated = $this->validateInput($request, sourceOptional: false);
 
         // A vanity-domain request with no source asks for a generated back-half (UAMS-Web/aether-redirects#15);
         // validation has already refused a blank source anywhere else.
@@ -550,7 +615,7 @@ class MarketingRedirectController extends CpController
      * @param  bool  $sourceOptional  Whether a blank source is allowed whatever the domain
      * @return array{source: string|null, destination: string, response: string, valid_from: string|null, valid_until: string|null, requester: string|null, notes: string|null, host: string|null, creative_services: string, job_number: string|null}
      */
-    private function validateInput(Request $request, bool $sourceOptional = false): array
+    private function validateInput(Request $request, bool $sourceOptional): array
     {
         $host = $request->input('host');
         $vanity = RedirectHosts::isVanity(RedirectHosts::normalize(\is_string($host) ? $host : null));

@@ -295,6 +295,7 @@ const stubs = {
         Input: input('Input'),
         Label: plain('Label', 'label'),
         // Added for this add-on's Marketing Redirects pages, which use them; not in the shared template.
+        Icon: plain('Icon'),
         Panel: plain('Panel'),
         Radio: option('Radio'),
         RadioGroup: group('RadioGroup'),

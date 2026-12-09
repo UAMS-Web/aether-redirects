@@ -151,6 +151,7 @@ class ServiceProvider extends AddonServiceProvider
                 Route::get('/', [MarketingRedirectController::class, 'create'])->name('create');
                 Route::post('/', [MarketingRedirectController::class, 'store'])->name('store');
                 Route::post('short-code', [MarketingRedirectController::class, 'shortCode'])->name('short-code');
+                Route::get('overview', [MarketingRedirectController::class, 'overview'])->name('index');
                 Route::get('review', [MarketingRedirectController::class, 'index'])->name('review');
                 Route::post('{redirect}/approve', [MarketingRedirectController::class, 'approve'])->name('approve');
                 Route::post('{redirect}/reject', [MarketingRedirectController::class, 'reject'])->name('reject');
@@ -161,11 +162,12 @@ class ServiceProvider extends AddonServiceProvider
     }
 
     /**
-     * Add the Tools nav items, each shown only to a user holding its permission
-     * (UAMS-Web/uams-statamic#398).
+     * Add the Marketing Redirects entry to the Tools nav, with its screens as children
+     * (UAMS-Web/uams-statamic#398, UAMS-Web/aether-redirects#221).
      *
-     * Requesters see the creation utility; approvers see the review queue,
-     * labelled with the number of requests awaiting approval.
+     * The entry links to a landing page that lists the screens as cards. Requesters see the
+     * creation utility; approvers see the review queue, labelled with the number of requests
+     * awaiting approval. The entry shows to a user who sees at least one of them.
      */
     private function bootMarketingRedirectNav(): void
     {
@@ -178,15 +180,16 @@ class ServiceProvider extends AddonServiceProvider
                 return;
             }
 
+            /** @var \Statamic\CP\Navigation\Nav $nav */
+            $children = [];
+
             // Show the creation utility to users who can request redirects or tagged URLs, or make short links
-            if ($user->can(MarketingRedirectController::PERMISSION) || $user->can(MarketingRedirectController::CUSTOM_VANITY_PERMISSION) || $user->can(MarketingRedirectController::VANITY_PERMISSION) || $user->can(MarketingRedirectController::TAGGED_PERMISSION) || $user->can(MarketingRedirectController::SHORT_LINK_PERMISSION)) {
-                /**
-                 * @var \Statamic\CP\Navigation\Nav $nav
-                 * @var NavItem $item
-                 */
-                $item = $nav->tools(__('Marketing Redirects')); // @phpstan-ignore method.notFound
+            if (array_any(MarketingRedirectController::REQUEST_PERMISSIONS, fn (string $permission): bool => $user->can($permission))) {
+                /** @var NavItem $item */
+                $item = $nav->item(__('Request a Redirect'));
                 $item->route('marketing-redirects.create');
-                $item->icon('hyperlink');
+                $item->icon(MarketingRedirectController::ICON_REQUEST);
+                $children[] = $item;
             }
 
             // Show the review queue, with its pending count, to approvers
@@ -200,14 +203,23 @@ class ServiceProvider extends AddonServiceProvider
                     ? sprintf('%s (%d)', __('Review Redirects'), $pending)
                     : __('Review Redirects');
 
-                /**
-                 * @var \Statamic\CP\Navigation\Nav $nav
-                 * @var NavItem $reviewItem
-                 */
-                $reviewItem = $nav->tools($label); // @phpstan-ignore method.notFound
+                /** @var NavItem $reviewItem */
+                $reviewItem = $nav->item($label);
                 $reviewItem->route('marketing-redirects.review');
-                $reviewItem->icon('flag');
+                $reviewItem->icon(MarketingRedirectController::ICON_REVIEW);
+                $children[] = $reviewItem;
             }
+
+            // The entry shows only to a user who sees at least one child
+            if ($children === []) {
+                return;
+            }
+
+            /** @var NavItem $tools */
+            $tools = $nav->tools(__('Marketing Redirects')); // @phpstan-ignore method.notFound
+            $tools->route('marketing-redirects.index');
+            $tools->icon(MarketingRedirectController::ICON);
+            $tools->children($children);
         });
     }
 
