@@ -256,7 +256,7 @@ class MarketingRedirectController extends CpController
         }
 
         // Validate the raw submission before building the typed model.
-        $validated = $this->validateInput($request);
+        $validated = $this->validateInput($request, sourceOptional: false);
 
         // A vanity-domain request with no source asks for a generated back-half (UAMS-Web/aether-redirects#15);
         // validation has already refused a blank source anywhere else.
@@ -615,7 +615,7 @@ class MarketingRedirectController extends CpController
      * @param  bool  $sourceOptional  Whether a blank source is allowed whatever the domain
      * @return array{source: string|null, destination: string, response: string, valid_from: string|null, valid_until: string|null, requester: string|null, notes: string|null, host: string|null, creative_services: string, job_number: string|null}
      */
-    private function validateInput(Request $request, bool $sourceOptional = false): array
+    private function validateInput(Request $request, bool $sourceOptional): array
     {
         $host = $request->input('host');
         $vanity = RedirectHosts::isVanity(RedirectHosts::normalize(\is_string($host) ? $host : null));

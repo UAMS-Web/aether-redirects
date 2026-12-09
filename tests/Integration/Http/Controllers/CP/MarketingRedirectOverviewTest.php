@@ -7,11 +7,12 @@ require_once __DIR__.'/../../../../Support/MarketingRedirectDomainHelpers.php';
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Inertia\Testing\AssertableInertia;
 use UAMSWeb\Aether\Redirects\Http\Controllers\CP\MarketingRedirectController;
+use UAMSWeb\Aether\Redirects\ServiceProvider;
 use UAMSWeb\Aether\Redirects\Tests\Support\IsolatesStache;
 
 uses(IsolatesStache::class);
 
-covers(MarketingRedirectController::class);
+covers(MarketingRedirectController::class, ServiceProvider::class);
 
 /**
  * HTTP tests for the Marketing Redirects landing page (UAMS-Web/aether-redirects#221): a card
@@ -34,6 +35,8 @@ it('lists the request form and no review card for a requester', function (): voi
         ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
             ->component('aether-redirects::MarketingRedirectIndex')
             ->has('screens', 1)
+            ->where('screens.0.title', 'Request a redirect')
+            ->where('screens.0.description', 'Request a redirect, a vanity URL, a tagged URL or a short link.')
             ->where('screens.0.url', mrdRoute('marketing-redirects.create'))
             ->where('screens.0.icon', MarketingRedirectController::ICON_REQUEST));
 });
@@ -45,6 +48,8 @@ it('lists the review queue and no request card for an approver', function (): vo
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
             ->has('screens', 1)
+            ->where('screens.0.title', 'Review Redirects')
+            ->where('screens.0.description', 'Approve or reject the requests that await approval.')
             ->where('screens.0.url', mrdRoute('marketing-redirects.review'))
             ->where('screens.0.icon', MarketingRedirectController::ICON_REVIEW));
 });
