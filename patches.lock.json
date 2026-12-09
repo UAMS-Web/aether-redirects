@@ -1,5 +1,5 @@
 {
-    "_hash": "67d5dcae34c1952caf9a1cf7cb1bd1966dc9351b9e151eb9a1365490020f859c",
+    "_hash": "f4dcb4cfd40531aed111019dfba910a0339c37dc1a7ba4f53d99ac5bd88c7a44",
     "patches": {
         "laravel/framework": [
             {
@@ -128,7 +128,7 @@
                 "package": "pestphp/pest-plugin-mutate",
                 "description": "Size a mutant child's time limit from the serial work the initial suite stands for, so a --parallel run cannot score a mutant a timeout that no test caused (temporary; see UAMS-Web/patches-pest-plugin-mutate#2)",
                 "url": "vendor/uams-web/patches-pest-plugin-mutate/patches/pest-plugin-mutate-mutant-timeout.patch",
-                "sha256": "eb30ae2609d1cbed5dc6f291460646b6b5a3047e695573ee27261d6d46774670",
+                "sha256": "776e27508486742c7e2087764b84a6dce13a28fdd8531e58463e7663b289000c",
                 "depth": 1,
                 "extra": {
                     "provenance": "patches-file:patches.json"
@@ -148,7 +148,7 @@
                 "package": "pestphp/pest-plugin-mutate",
                 "description": "Run a mutant child again when it times out once, and score a timeout only when the second attempt times out too, so a transient slowdown of the machine cannot keep --min=100 out of reach (temporary; see UAMS-Web/patches-pest-plugin-mutate#30)",
                 "url": "vendor/uams-web/patches-pest-plugin-mutate/patches/pest-plugin-mutate-mutant-timeout-retry.patch",
-                "sha256": "6eacb9710f37e48fb602c9a2f01a7050de21d26e305a9a9b70040716f3e1a0b2",
+                "sha256": "9e2b70011ea02fd8d03d3d538dcd5c521e656593ba5b30b133e730edb37ba86a",
                 "depth": 1,
                 "extra": {
                     "provenance": "patches-file:patches.json"
