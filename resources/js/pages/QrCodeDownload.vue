@@ -50,7 +50,7 @@ async function generate() {
     <Head :title="__('QR Code')" />
 
     <div class="max-w-4xl mx-auto" data-max-width-wrapper>
-        <Header :title="__('QR Code')" icon="hyperlink" />
+        <Header :title="__('QR Code')" icon="link" />
 
         <Panel>
             <div class="space-y-4 p-4">

@@ -391,7 +391,7 @@ async function submit() {
     <Head :title="__('Marketing Redirects')" />
 
     <div class="max-w-3xl mx-auto" data-max-width-wrapper>
-        <Header :title="__('Marketing Redirects')" icon="hyperlink" />
+        <Header :title="__('Marketing Redirects')" icon="share-link" />
 
         <Panel>
             <form class="p-4 space-y-6" @submit.prevent="submit">
