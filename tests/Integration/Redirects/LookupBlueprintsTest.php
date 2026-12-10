@@ -150,8 +150,15 @@ function lookupCustomParameterFields(): array
 it("gives the lists collection's entry blueprint a title and member lists", function (): void {
     $blueprint = lookupListBlueprint();
 
-    expect(lookupFieldHandles($blueprint))->toBe(['title', 'members', 'slug'])
+    expect(lookupFieldHandles($blueprint))->toBe(['title', 'members', 'excluded_values', 'slug'])
         ->and(lookupField($blueprint, 'title')->get('required'))->toBeTrue();
+});
+
+it('lets a composed list name the option values it leaves out', function (): void {
+    $excluded = lookupField(lookupListBlueprint(), 'excluded_values');
+
+    expect($excluded->type())->toBe('taggable')
+        ->and($excluded->isRequired())->toBeFalse();
 });
 
 it('lets a composed list name its member lists, in order, from the lists collection only', function (): void {

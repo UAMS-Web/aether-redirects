@@ -25,3 +25,10 @@ tabs:
               mode: default
               create: false
               localizable: false
+          -
+            handle: excluded_values
+            field:
+              type: taggable
+              display: 'Excluded values'
+              instructions: 'Option values this list leaves out of the options it collects from its members. The options stay available in their own lists and in any other list that includes them.'
+              localizable: false

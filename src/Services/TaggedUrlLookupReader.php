@@ -84,9 +84,11 @@ class TaggedUrlLookupReader
     {
         // Each list's member lists, in member order.
         $members = [];
+        $exclusions = [];
 
         foreach ($this->entries(TaggedUrlLookup::LISTS_COLLECTION) as $list) {
-            $members[self::text($list->id())] = self::ids($list->get('members'));
+            $members[self::text($list->id())] = self::strings($list->get('members'));
+            $exclusions[self::text($list->id())] = self::strings($list->get('excluded_values'));
         }
 
         // Every option, with its pointer for each step it names.
@@ -114,7 +116,7 @@ class TaggedUrlLookupReader
             );
         }
 
-        return new LookupCatalog($members, $options);
+        return new LookupCatalog($members, $options, $exclusions);
     }
 
     /**
@@ -170,12 +172,12 @@ class TaggedUrlLookupReader
     }
 
     /**
-     * The entry ids of an entries field value.
+     * The strings of a field value: entry ids of an entries field, values of a taggable one.
      *
-     * @param  mixed  $value  The stored value: an id, a list of ids, or nothing
-     * @return list<string> The ids, in stored order
+     * @param  mixed  $value  The stored value: a string, a list of them, or nothing
+     * @return list<string> The strings, in stored order
      */
-    private static function ids(mixed $value): array
+    private static function strings(mixed $value): array
     {
         $ids = [];
 

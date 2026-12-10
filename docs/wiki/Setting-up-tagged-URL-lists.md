@@ -16,16 +16,9 @@ The handles are fixed: the add-on reads the data by them (`TaggedUrlLookup` and 
 ## 1. Create the two lookup collections
 
 1. In the Control Panel, create the collections `lookup_lists` and `lookup_options`.
-2. Copy the two reference blueprints into the site, each under its collection's folder:
+2. Leave the blueprints to the add-on, which serves both of these collections' entry blueprints when the host patch is in place (see [Blueprints and collections](Blueprints-and-collections.md)). A copy under `resources/blueprints/collections/<handle>/` is ignored.
 
-   ```text
-   resources/blueprints/collections/lookup_lists/lookup_list.yaml
-   resources/blueprints/collections/lookup_options/lookup_option.yaml
-   ```
-
-   The add-on serves no blueprint for these two collections. Statamic reads a collection's entry blueprints from files only, so a site without the copies gets Statamic's default fields and the lists have no `members`, `value` or pointers.
-
-A **list** has a title and, optionally, member lists. An **option** belongs to one list and has:
+A **list** has a title and, optionally, member lists and excluded values. An **option** belongs to one list and has:
 
 | Field | Effect |
 | --- | --- |
@@ -63,6 +56,8 @@ The steps are asked in this order: `source`, `source_platform`, `medium`, `creat
 ### Member lists
 
 A list can include other lists. A composed list offers its own options first and then each member list's options in member order. An option whose value is already present is skipped, so a composed list shows no repeats. A member that leads back to a list already being read is not read again.
+
+A composed list can leave options out with **Excluded values**: option values it does not offer from its own options or its members', at any depth. The options stay available in their own lists and in any other list that includes them. A list with no excluded values offers what it always did.
 
 ### Standard parameters
 

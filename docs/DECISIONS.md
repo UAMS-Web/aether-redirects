@@ -185,3 +185,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** A published copy: the add-on no longer owns the fields, a later field change reaches no host that already published, and a collection with no blueprint file silently takes Statamic's default blueprint.
 
 **Companion.** `UAMS-Web/uams-statamic#1919` (host copies, deleted by a follow-up once a release carries this), `UAMS-Web/uams-statamic#587`.
+
+## 2026-12-10: A composed list excludes option values it would collect (#235)
+
+**Decision.** A list carries `excluded_values`, a taggable field of option values. `LookupCatalog::options()` leaves those values out of everything the list collects, its own options and its members' at any depth, and an exclusion applies to no other list: the option is still offered by its own list and by any other composed list that does not exclude it. Values are matched exactly. A list with none reads as before.
+
+**Why.** The source spreadsheet for `UAMS-Web/uams-statamic#587` builds composed source lists from member tables and drops a fixed set of labels from them, which `active` cannot express because it retires an option everywhere. A value, not an entry id, is the key because the same label can be an option in several member lists, and `LookupCatalog` already identifies an option by value when it removes repeats.
+
+**Rejected.** An entries field naming option entries: it excludes one entry, and the same value in another member list still shows. A flag on the option: it would be per option, not per composed list.
+
+**Companion.** `UAMS-Web/aether-redirects#235`, `UAMS-Web/uams-statamic#587`.
