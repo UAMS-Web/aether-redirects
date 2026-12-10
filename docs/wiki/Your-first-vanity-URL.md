@@ -4,7 +4,7 @@ By the end of this page a vanity URL such as `uams.info/flu` redirects to a UAMS
 
 ## 1. Open the request screen
 
-In the Control Panel, open **Tools**, then **Marketing Redirects**. The item shows to a user who holds any request permission or *Create short links*.
+In the Control Panel, open **Tools**, then **Marketing Redirects**, then **Request a Redirect**. The item shows to a user who holds any request permission or *Create short links*.
 
 ## 2. Fill in the request
 

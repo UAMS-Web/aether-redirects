@@ -12,8 +12,9 @@ The add-on registers seven permissions in a **Redirects** group, which a role is
 
 ## What each permission shows
 
-- **Tools, then Marketing Redirects** shows to a user who holds any request permission or *Create short links*.
-- **Tools, then Review Redirects** shows to a user who holds *Approve marketing redirects*, with the number of requests waiting.
+- **Tools, then Marketing Redirects** shows to a user who may open at least one of the two screens below it, and its landing page lists only the screens the user may open.
+- **Tools, then Marketing Redirects, then Request a Redirect** shows to a user who holds any request permission or *Create short links*.
+- **Tools, then Marketing Redirects, then Review Redirects** shows to a user who holds *Approve marketing redirects*, with the number of requests waiting.
 - The QR code screen opens for a user who holds *Request vanity URLs*, *Request custom vanity URLs*, *Create marketing redirects* or *Approve marketing redirects*.
 - The tagged URL cascade endpoint answers a user who may request a tagged URL.
 
