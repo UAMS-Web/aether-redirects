@@ -141,6 +141,18 @@ it('reads a pointer by step and reports none for a step it does not name', funct
         ->and($option->label)->toBe('L');
 });
 
+it('ranks list parameter choices below every step choice and above the generic list, the earlier parameter first', function (): void {
+    $step = new LookupOption('s1', 'sources', 'Source', 's', pointers: ['term' => 'step-terms']);
+    $campaign = new LookupOption('c1', 'campaigns', 'Campaign', 'c', pointers: ['term' => 'campaign-terms']);
+    $unit = new LookupOption('u1', 'units', 'Unit', 'u', pointers: ['term' => 'unit-terms', 'content' => 'unit-content']);
+
+    expect(LookupCatalog::listForStep('term', [$step], 'generic', [$campaign, $unit]))->toBe('step-terms')
+        ->and(LookupCatalog::listForStep('term', [], 'generic', [$campaign, $unit]))->toBe('campaign-terms')
+        ->and(LookupCatalog::listForStep('content', [], 'generic', [$campaign, $unit]))->toBe('unit-content')
+        ->and(LookupCatalog::listForStep('placement', [], 'generic', [$campaign, $unit]))->toBe('generic')
+        ->and(LookupCatalog::listForStep('term', [], 'generic'))->toBe('generic');
+});
+
 it('leaves an excluded value out of one composed list while its own list and another composed list still offer it', function (): void {
     $catalog = new LookupCatalog(
         ['display' => ['third-party', 'video'], 'general' => ['third-party', 'video']],

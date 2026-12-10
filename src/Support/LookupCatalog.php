@@ -17,8 +17,9 @@ namespace UAMSWeb\Aether\Redirects\Support;
  *   same option is still offered by its own list and by another list that does not
  *   exclude it.
  * - **A cascade step's list** is named by the deepest choice that names one for
- *   that step; shallower choices are fallbacks, and a step no choice names uses its
- *   generic list.
+ *   that step; shallower choices are fallbacks. Below every channel and step choice
+ *   come the choices made from list parameters, the earlier parameter first
+ *   (UAMS-Web/aether-redirects#236), and a step none of them names uses its generic list.
  *
  * Pure: no facades and no I/O. The host's entries are read into it elsewhere.
  */
@@ -98,12 +99,22 @@ final readonly class LookupCatalog
      * @param  string  $step  A cascade step, one of {@see TaggedUrlLookup::steps()}
      * @param  list<LookupOption>  $choices  The options chosen so far, shallowest first
      * @param  string|null  $genericList  The step's generic list id, or null when the site names none
+     * @param  list<LookupOption>  $parameterChoices  The options chosen from list parameters, in URL order
      * @return string|null The list id, or null when neither a choice nor the generic list names one
      */
-    public static function listForStep(string $step, array $choices, ?string $genericList): ?string
+    public static function listForStep(string $step, array $choices, ?string $genericList, array $parameterChoices = []): ?string
     {
         // The deepest choice that names a list for this step wins.
         foreach (array_reverse($choices) as $choice) {
+            $pointer = $choice->pointerFor($step);
+
+            if ($pointer !== null) {
+                return $pointer;
+            }
+        }
+
+        // Then a list parameter's choice, the earlier parameter first.
+        foreach ($parameterChoices as $choice) {
             $pointer = $choice->pointerFor($step);
 
             if ($pointer !== null) {
