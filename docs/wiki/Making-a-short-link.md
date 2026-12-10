@@ -2,7 +2,7 @@ A short link is a redirect on `go.uams.edu` whose source is a generated six-char
 
 ## Steps
 
-1. Open **Tools**, then **Marketing Redirects**. For a user who holds only *Create short links*, every request is a short link on `go.uams.edu`.
+1. Open **Tools**, then **Marketing Redirects**, then **Request a Redirect**. For a user who holds only *Create short links*, every request is a short link on `go.uams.edu`.
 2. Choose **Generate code** on `go.uams.edu`. The code is six characters from the letters and numbers that are easy to tell apart (no `i`, `l`, `o`, `0` or `1`). The button then reads **Generate another**; choose it to draw another before saving.
 3. Enter the destination and the redirect type, `301` or `302`.
 4. Answer the Creative Services question. A short link may answer either way, and a yes needs a job number.

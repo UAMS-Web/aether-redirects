@@ -2,7 +2,7 @@ A tagged URL is a destination plus the campaign parameters a report reads, such 
 
 ## A tagged URL alone
 
-1. Open **Tools**, then **Marketing Redirects**. A user who may request vanity URLs or make short links chooses **Tagged URL only**. For a user who holds only *Request tagged URLs*, every request is a tagged URL and the choice is not shown. Neither works without the `tagged_url_requests` collection.
+1. Open **Tools**, then **Marketing Redirects**, then **Request a Redirect**. A user who may request vanity URLs or make short links chooses **Tagged URL only**. For a user who holds only *Request tagged URLs*, every request is a tagged URL and the choice is not shown. Neither works without the `tagged_url_requests` collection.
 2. Enter the destination, the URL the parameters are added to.
 3. Choose the channel. Each later step (`source`, `source_platform`, `medium`, `creative_format`, `specifications`, `placement`, `term` and `content`) offers the list the earlier choices point to, narrowing as choices are made. A step may take typed text beside a list choice.
 4. Fill in the request fields the site's parameters read, such as `utm_campaign`, `utm_id` and `utm_marketing_tactic`.

@@ -1,11 +1,14 @@
-The marketing-redirect workflow adds two Tools navigation items and a set of Control Panel routes. Every route sits under `<cp>/redirects/marketing` and is named `marketing-redirects.<name>`, so `cp_route('marketing-redirects.review')` builds a link.
+The marketing-redirect workflow adds one Tools navigation entry with two screens beneath it, and a set of Control Panel routes. Every route sits under `<cp>/redirects/marketing` and is named `marketing-redirects.<name>`, so `cp_route('marketing-redirects.review')` builds a link.
 
 ## Navigation
 
 | Item | Route | Shown to |
 | --- | --- | --- |
-| Marketing Redirects | `marketing-redirects.create` | A user who holds any request permission or *Create short links* |
-| Review Redirects, with the number waiting when it is above zero | `marketing-redirects.review` | A user who holds *Approve marketing redirects* |
+| Marketing Redirects | `marketing-redirects.index` | A user who sees either child below |
+| Request a Redirect (child) | `marketing-redirects.create` | A user who holds any request permission or *Create short links* |
+| Review Redirects (child), with the number waiting when it is above zero | `marketing-redirects.review` | A user who holds *Approve marketing redirects* |
+
+The Marketing Redirects entry opens a landing page with a card for each screen the user may open. A user who may open neither screen sees no entry, and the landing page answers `403`.
 
 The number adds the pending rules of the `redirects` global set, of `redirect_domains`, and of `tagged_url_requests`.
 
@@ -13,6 +16,7 @@ The number adds the pending rules of the `redirects` global set, of `redirect_do
 
 | Method and path | Name | What it does |
 | --- | --- | --- |
+| `GET overview` | `index` | The landing page: a card for each screen the user may open. |
 | `GET /` | `create` | The request screen. |
 | `POST /` | `store` | Validates and saves a request as pending, or a short link to a trusted host as approved. |
 | `POST short-code` | `short-code` | Draws a short-link code for the screen. |
