@@ -22,10 +22,8 @@ These files are in [`docs/blueprints/`](https://github.com/UAMS-Web/aether-redir
 | `redirect_hosts_collection.yaml` | The settings of the `redirect_hosts` collection | The domain list |
 | `tagged_url_requests_collection.yaml` | The settings of the `tagged_url_requests` collection | Tagged-only requests |
 | `tagged_url_request.yaml` | `collections/tagged_url_requests/tagged_url_request` | Tagged-only requests |
-| `lookup_list.yaml` | `collections/lookup_lists/lookup_list` | The tagged URL cascade |
-| `lookup_option.yaml` | `collections/lookup_options/lookup_option` | The tagged URL cascade |
 
-The `redirect_domains` and `redirect_hosts` collections belong to the site; the add-on serves their blueprints. The request workflow writes its fields to an entry whether or not the blueprint shows them.
+The `redirect_domains`, `redirect_hosts`, `lookup_lists` and `lookup_options` collections belong to the site; the add-on serves their blueprints, with the host patch in place. A blueprint in `resources/blueprints/collections/<handle>/` is ignored once the add-on serves the collection. A site that wants its own copy puts it in `resources/blueprints/vendor/collections/<handle>/` with an `order` above the add-on's, because Statamic lists both and keeps the one that sorts last. The request workflow writes its fields to an entry whether or not the blueprint shows them.
 
 ## Reference
 

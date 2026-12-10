@@ -6,8 +6,8 @@ It assumes the add-on is installed (see [Installation (README)](https://github.c
 
 | What | Handle | Where it comes from |
 | --- | --- | --- |
-| A collection of lookup lists | `lookup_lists` | Created by the site; fields from [`lookup_list.yaml`](https://github.com/UAMS-Web/aether-redirects/blob/main/docs/blueprints/lookup_list.yaml) |
-| A collection of lookup options | `lookup_options` | Created by the site; fields from [`lookup_option.yaml`](https://github.com/UAMS-Web/aether-redirects/blob/main/docs/blueprints/lookup_option.yaml) |
+| A collection of lookup lists | `lookup_lists` | Created by the site; the add-on serves its blueprint, with the host patch in place |
+| A collection of lookup options | `lookup_options` | Created by the site; the add-on serves its blueprint, with the host patch in place |
 | A global set of parameters | `tagged_url_parameters` | Created by the site; the add-on serves its blueprint |
 | A collection of tagged-only requests | `tagged_url_requests` | Created by the site; fields from [`tagged_url_request.yaml`](https://github.com/UAMS-Web/aether-redirects/blob/main/docs/blueprints/tagged_url_request.yaml) |
 

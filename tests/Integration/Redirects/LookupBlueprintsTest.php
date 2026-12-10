@@ -10,7 +10,6 @@ use Statamic\Facades\Blueprint;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Entry;
 use Statamic\Facades\GlobalSet;
-use Statamic\Facades\YAML;
 use Statamic\Fields\Blueprint as StatamicBlueprint;
 use Statamic\Fields\Field;
 use Statamic\Fields\Fields;
@@ -24,36 +23,46 @@ uses(IsolatesStache::class);
 
 /**
  * The blueprints of the tagged URL builder's lookup data (UAMS-Web/aether-redirects#51).
- * This package serves the `tagged_url_parameters` global set's. The lists and options
- * collections cannot be served from an add-on without displacing a host's own
- * blueprints, so theirs are the reference files `docs/blueprints/lookup_list.yaml` and
- * `docs/blueprints/lookup_option.yaml`, which the host's content repository copies.
- * The host defines the collections and the global set; each test makes the ones it reads.
+ * This package serves the `tagged_url_parameters` global set's, and the lists and options
+ * collections' entry blueprints (UAMS-Web/aether-redirects#234), the way it serves the
+ * redirect collections' (#170). The host defines the collections and the global set; each
+ * test makes the ones it reads.
  *
  * @command  vendor/bin/pest tests/Integration/Redirects/LookupBlueprintsTest.php
  */
 
 /**
- * The path of a reference blueprint under `docs/blueprints`.
+ * A lookup collection's entry blueprint, as the collection serves it from this package.
  *
- * @param  string  $file  The file's name.
+ * @param  string  $handle  The collection's handle.
+ * @param  string  $blueprint  The entry blueprint's handle.
  */
-function lookupReferencePath(string $file): string
+function lookupEntryBlueprint(string $handle, string $blueprint): StatamicBlueprint
 {
-    return __DIR__.'/../../../docs/blueprints/'.$file;
+    $collection = Collection::make($handle);
+    Assert::assertInstanceOf(StatamicCollection::class, $collection);
+    $collection->save();
+
+    $served = $collection->entryBlueprint($blueprint);
+    Assert::assertInstanceOf(StatamicBlueprint::class, $served);
+
+    return $served;
 }
 
 /**
- * A reference entry blueprint, read as the host's content repository would copy it.
- *
- * @param  string  $file  The reference file's name.
+ * The lists collection's entry blueprint.
  */
-function lookupEntryBlueprint(string $file): StatamicBlueprint
+function lookupListBlueprint(): StatamicBlueprint
 {
-    $blueprint = new StatamicBlueprint;
-    $blueprint->setContents(YAML::file(lookupReferencePath($file))->parse());
+    return lookupEntryBlueprint(TaggedUrlLookup::LISTS_COLLECTION, 'lookup_list');
+}
 
-    return $blueprint;
+/**
+ * The options collection's entry blueprint.
+ */
+function lookupOptionBlueprint(): StatamicBlueprint
+{
+    return lookupEntryBlueprint(TaggedUrlLookup::OPTIONS_COLLECTION, 'lookup_option');
 }
 
 /**
@@ -139,14 +148,14 @@ function lookupCustomParameterFields(): array
 }
 
 it("gives the lists collection's entry blueprint a title and member lists", function (): void {
-    $blueprint = lookupEntryBlueprint('lookup_list.yaml');
+    $blueprint = lookupListBlueprint();
 
-    expect(lookupFieldHandles($blueprint))->toBe(['title', 'members'])
+    expect(lookupFieldHandles($blueprint))->toBe(['title', 'members', 'slug'])
         ->and(lookupField($blueprint, 'title')->get('required'))->toBeTrue();
 });
 
 it('lets a composed list name its member lists, in order, from the lists collection only', function (): void {
-    $members = lookupField(lookupEntryBlueprint('lookup_list.yaml'), 'members');
+    $members = lookupField(lookupListBlueprint(), 'members');
 
     expect($members->type())->toBe('entries')
         ->and($members->get('collections'))->toBe([TaggedUrlLookup::LISTS_COLLECTION])
@@ -154,9 +163,9 @@ it('lets a composed list name its member lists, in order, from the lists collect
 });
 
 it("gives the options collection's entry blueprint its label, value, list, pointers, flag and order", function (): void {
-    $blueprint = lookupEntryBlueprint('lookup_option.yaml');
+    $blueprint = lookupOptionBlueprint();
 
-    expect(lookupFieldHandles($blueprint))->toBe(['title', 'value', 'list', ...TaggedUrlLookup::steps(), 'active', 'order'])
+    expect(lookupFieldHandles($blueprint))->toBe(['title', 'value', 'list', ...TaggedUrlLookup::steps(), 'active', 'order', 'slug'])
         ->and(lookupField($blueprint, 'title')->display())->toBe('Label')
         ->and(lookupField($blueprint, 'value')->get('required'))->toBeTrue()
         ->and(lookupField($blueprint, 'active')->defaultValue())->toBeTrue()
@@ -164,7 +173,7 @@ it("gives the options collection's entry blueprint its label, value, list, point
 });
 
 it('makes an option belong to exactly one list', function (): void {
-    $list = lookupField(lookupEntryBlueprint('lookup_option.yaml'), 'list');
+    $list = lookupField(lookupOptionBlueprint(), 'list');
 
     expect($list->type())->toBe('entries')
         ->and($list->get('collections'))->toBe([TaggedUrlLookup::LISTS_COLLECTION])
@@ -173,7 +182,7 @@ it('makes an option belong to exactly one list', function (): void {
 });
 
 it('gives an option one optional downstream list pointer for each cascade step', function (string $step): void {
-    $pointer = lookupField(lookupEntryBlueprint('lookup_option.yaml'), $step);
+    $pointer = lookupField(lookupOptionBlueprint(), $step);
 
     expect($pointer->type())->toBe('entries')
         ->and($pointer->get('collections'))->toBe([TaggedUrlLookup::LISTS_COLLECTION])
@@ -271,36 +280,31 @@ it("uses the host's own parameters blueprint when it has one", function (): void
         ->and($blueprint->hasField('standard_parameters'))->toBeFalse();
 });
 
-it("serves no blueprint for the lookup collections, so a host without its own gets Statamic's default", function (string $handle): void {
-    $collection = Collection::make($handle);
-    Assert::assertInstanceOf(StatamicCollection::class, $collection);
-    $collection->save();
+it("serves each lookup collection exactly one entry blueprint, from this package's directory", function (string $handle, string $blueprint): void {
+    Collection::make($handle)->save();
 
-    $blueprint = $collection->entryBlueprint();
-    Assert::assertInstanceOf(StatamicBlueprint::class, $blueprint);
+    $registered = Blueprint::getAdditionalNamespaces()->get("collections.{$handle}");
 
-    $fields = lookupFieldHandles($blueprint);
+    expect(Blueprint::in("collections/{$handle}")->keys()->all())->toBe([$blueprint])
+        ->and(is_string($registered) ? realpath($registered) : null)->toBe(realpath(__DIR__."/../../../resources/collection-blueprints/{$handle}"));
+})->with([
+    'the lists collection' => [TaggedUrlLookup::LISTS_COLLECTION, 'lookup_list'],
+    'the options collection' => [TaggedUrlLookup::OPTIONS_COLLECTION, 'lookup_option'],
+]);
 
-    expect($fields)->not->toContain('members')
-        ->and($fields)->not->toContain('value');
-})->with([TaggedUrlLookup::LISTS_COLLECTION, TaggedUrlLookup::OPTIONS_COLLECTION]);
-
-it("resolves a lookup collection's entry blueprint from the reference file copied into the host", function (string $handle, string $file, string $field): void {
-    File::ensureDirectoryExists(Blueprint::directory().'/collections/'.$handle);
-    File::copy(lookupReferencePath($file), Blueprint::directory().'/collections/'.$handle.'/'.$file);
+// Statamic lists the served file and the override under one handle and keeps the one that sorts
+// last by `order` (a blueprint with none counts as 99999), then by title, so a host's copy
+// wins only with a higher `order`
+it('lets a host replace a served blueprint from `vendor/collections/<handle>` in its blueprint directory', function (string $handle, string $blueprint): void {
+    $directory = Blueprint::directory().'/vendor/collections/'.$handle;
+    File::ensureDirectoryExists($directory);
+    File::put($directory.'/'.$blueprint.'.yaml', "title: Host copy\norder: 100000\nfields:\n  -\n    handle: host_field\n    field:\n      type: text\n");
     Blink::flush();
 
-    $collection = Collection::make($handle);
-    Assert::assertInstanceOf(StatamicCollection::class, $collection);
-    $collection->save();
-
-    $blueprint = $collection->entryBlueprint();
-    Assert::assertInstanceOf(StatamicBlueprint::class, $blueprint);
-
-    expect($blueprint->hasField($field))->toBeTrue();
+    expect(lookupEntryBlueprint($handle, $blueprint)->hasField('host_field'))->toBeTrue();
 })->with([
-    'the lists collection' => [TaggedUrlLookup::LISTS_COLLECTION, 'lookup_list.yaml', 'members'],
-    'the options collection' => [TaggedUrlLookup::OPTIONS_COLLECTION, 'lookup_option.yaml', 'list'],
+    'the lists collection' => [TaggedUrlLookup::LISTS_COLLECTION, 'lookup_list'],
+    'the options collection' => [TaggedUrlLookup::OPTIONS_COLLECTION, 'lookup_option'],
 ]);
 
 it('builds the publish form and field meta the Control Panel renders for each blueprint', function (Closure $blueprint): void {
@@ -325,7 +329,7 @@ it('builds the publish form and field meta the Control Panel renders for each bl
     expect($resolved->toPublishArray())->toHaveKey('tabs')
         ->and(array_keys($meta))->toBe(lookupFieldHandles($resolved));
 })->with([
-    'the lists collection' => [fn (): StatamicBlueprint => lookupEntryBlueprint('lookup_list.yaml')],
-    'the options collection' => [fn (): StatamicBlueprint => lookupEntryBlueprint('lookup_option.yaml')],
+    'the lists collection' => [lookupListBlueprint(...)],
+    'the options collection' => [lookupOptionBlueprint(...)],
     'the parameters global set' => [lookupParametersBlueprint(...)],
 ]);

@@ -47,7 +47,7 @@ class ServiceProvider extends AddonServiceProvider
      * The collections whose entry blueprints this package serves: one directory each
      * under `resources/collection-blueprints`, added as the `collections.<handle>` namespace.
      */
-    public const array COLLECTION_BLUEPRINT_DIRECTORIES = ['redirect_domains', 'redirect_hosts'];
+    public const array COLLECTION_BLUEPRINT_DIRECTORIES = ['redirect_domains', 'redirect_hosts', 'lookup_lists', 'lookup_options'];
 
     /**
      * The Vite build of the Control Panel assets. `input` and `publicDirectory`
@@ -243,11 +243,11 @@ class ServiceProvider extends AddonServiceProvider
      * Serve the `tagged_url_parameters` global set's blueprint from this package when
      * the host has none of its own (UAMS-Web/aether-redirects#51).
      *
-     * The lists and options collections get no blueprint from here. Statamic reads a
-     * collection's entry blueprints from files only, with no fallback to fall back on,
-     * and registering this package's directory for them would make Statamic ignore a
-     * host's own. Their blueprints are `docs/blueprints/lookup_list.yaml` and
-     * `docs/blueprints/lookup_option.yaml`, for the host's content repository to copy.
+     * Unlike a global set, a collection's entry blueprints have no fallback to fall back
+     * on, so the lists and options collections' blueprints are served as namespaces by
+     * `provideCollectionBlueprints()` (UAMS-Web/aether-redirects#234). A host's own
+     * `resources/blueprints/collections/<handle>` is then ignored; its override goes in
+     * `resources/blueprints/vendor/collections/<handle>`.
      */
     private function provideParametersBlueprint(): void
     {
@@ -255,8 +255,9 @@ class ServiceProvider extends AddonServiceProvider
     }
 
     /**
-     * Serve the `redirect_domains` and `redirect_hosts` collections' entry blueprints
-     * from this package (UAMS-Web/aether-redirects#170).
+     * Serve the `redirect_domains`, `redirect_hosts`, `lookup_lists` and `lookup_options`
+     * collections' entry blueprints from this package (UAMS-Web/aether-redirects#170,
+     * UAMS-Web/aether-redirects#234).
      *
      * Each collection's directory under `resources/collection-blueprints` is added as
      * the `collections.<handle>` namespace, with the handles and field handles

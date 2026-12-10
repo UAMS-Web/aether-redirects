@@ -6,6 +6,7 @@ use Statamic\Facades\Blueprint;
 use Statamic\Facades\Collection;
 use Statamic\Fields\Blueprint as StatamicBlueprint;
 use UAMSWeb\Aether\Redirects\ServiceProvider;
+use UAMSWeb\Aether\Redirects\Support\TaggedUrlLookup;
 use UAMSWeb\Aether\Redirects\Tests\Support\IsolatesStache;
 
 /**
@@ -37,6 +38,8 @@ it("serves each collection blueprint under the collection's own namespace", func
 })->with([
     'redirect domains' => ['redirect_domains', 'redirect_domain'],
     'redirect hosts' => ['redirect_hosts', 'redirect_host'],
+    'lookup lists' => ['lookup_lists', 'lookup_list'],
+    'lookup options' => ['lookup_options', 'lookup_option'],
 ]);
 
 it('reads each collection blueprint from the add-on directory', function (string $collection): void {
@@ -78,4 +81,6 @@ it('keeps every field handle the host blueprints had', function (string $collect
         'rejection_reason', 'generated_back_half',
     ]],
     'redirect hosts' => ['redirect_hosts', 'redirect_host', ['host']],
+    'lookup lists' => ['lookup_lists', 'lookup_list', ['members']],
+    'lookup options' => ['lookup_options', 'lookup_option', ['value', 'list', ...TaggedUrlLookup::steps(), 'active', 'order']],
 ]);

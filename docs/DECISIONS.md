@@ -76,6 +76,8 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 
 **Rejected.** Registering the collection namespaces: it depends on the two spellings and removes the host's precedence, which is the workaround the ticket said not to build. Shipping the collection YAML under `resources/blueprints/collections` unserved: files that look served and are not. A separate global for the fallbacks: one more instance for the host to define for seven fields.
 
+**Superseded in part.** `#170` showed an add-on can serve a collection blueprint with the namespace patch, and `#234` serves the lists and options blueprints that way (2026-12-10); only the parameters global still goes through the fallback hook, as a global set has one.
+
 **Companion.** `UAMS-Web/aether-redirects#51`, `UAMS-Web/aether-submodule-content#96`.
 
 ## 2026-11-13: Domain requests are `redirect_domains` entries gated by the same workflow, with a host policy and a 12-week buffer (#83)
@@ -173,3 +175,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Keeping the blueprints in the host: the add-on's workflow then depends on a blueprint it does not ship. Registering the patch from this package's own `extra.patches`: `composer-patches` reads that only for the root package, so it would apply here and nowhere a host installs the add-on.
 
 **Companion.** `UAMS-Web/aether-redirects#170`; the host's deletion of its copies is its own ticket (`UAMS-Web/uams-statamic#1610`).
+
+## 2026-12-10: The add-on serves the lookup collections' blueprints too (#234)
+
+**Decision.** `lookup_lists` and `lookup_options` join `ServiceProvider::COLLECTION_BLUEPRINT_DIRECTORIES`, so their entry blueprints are served from `resources/collection-blueprints/lookup_lists/lookup_list.yaml` and `resources/collection-blueprints/lookup_options/lookup_option.yaml` under the `collections.<handle>` namespace, with the same patch requirement as `redirect_domains` and `redirect_hosts`. The reference files `docs/blueprints/lookup_list.yaml` and `docs/blueprints/lookup_option.yaml` are removed. This supersedes, for these two collections, the 2026-11-11 finding that an add-on serves no collection blueprint; `#170` had already overturned it for the redirect collections.
+
+**Why.** `docs/` is `export-ignore`, so an installed copy carried neither reference file and a host copied them by hand, with nothing carrying a later field change to it. Statamic reads a served namespace only with the `statamic-blueprint-namespace-slash` patch (read against `statamic/cms` v6.43.1, `71387ae6a13659529b135d87b0c5b8eafe2ca7c0`: `BlueprintRepository::filesIn()` takes the registered directory instead of the host's own), and a host's own `resources/blueprints/collections/<handle>` is ignored once the namespace is registered. A host override goes in `resources/blueprints/vendor/collections/<handle>/` and needs an `order` above the served blueprint's (one with none counts as 99999), because `Blueprint::in()` lists both files under one handle and keeps the one that sorts last.
+
+**Rejected.** A published copy: the add-on no longer owns the fields, a later field change reaches no host that already published, and a collection with no blueprint file silently takes Statamic's default blueprint.
+
+**Companion.** `UAMS-Web/uams-statamic#1919` (host copies, deleted by a follow-up once a release carries this), `UAMS-Web/uams-statamic#587`.
