@@ -185,3 +185,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** A published copy: the add-on no longer owns the fields, a later field change reaches no host that already published, and a collection with no blueprint file silently takes Statamic's default blueprint.
 
 **Companion.** `UAMS-Web/uams-statamic#1919` (host copies, deleted by a follow-up once a release carries this), `UAMS-Web/uams-statamic#587`.
+
+## 2026-12-10: A list parameter's choice can name the list a later cascade step reads (#236)
+
+**Decision.** When a step's list is chosen, the choices made from list parameters (campaign, organizational unit) are considered after the channel and every step choice and before the step's generic list. Among them the earlier parameter in URL order outranks a later one, so a site that orders campaign before organizational unit gets campaign first. A choice that names no list for the step is skipped, as a step choice is, and a choice whose option no longer exists is ignored. `LookupCatalog::listForStep()` takes them as a fourth argument and `TaggedUrlComposer` passes them.
+
+**Why.** In the source spreadsheet for `UAMS-Web/uams-statamic#587`, 100 of 124 campaigns point to a Term list and 17 to a Content list, and 8 of 345 organizational units point to a Term list, so a campaign request would otherwise offer the generic Term list. The ordering changes no current result: only campaigns and organizational units carry Term pointers, and a Term choice still outranks a campaign for Content. Parameters are site-defined, so the tie between two list parameters follows their URL order rather than a name.
+
+**Rejected.** Ranking a list parameter's choice above the channel or a step choice: a deeper cascade choice is the more specific one. Ranking by parameter name: parameters have no fixed names.
+
+**Companion.** `UAMS-Web/aether-redirects#236`, `UAMS-Web/uams-statamic#587`.

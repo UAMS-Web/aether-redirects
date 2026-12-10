@@ -55,8 +55,9 @@ A requester starts with a channel. Each later step offers one list, chosen like 
 
 1. The deepest choice made so far that names a list for the step wins. A choice names a list through its downstream list field for that step.
 2. A shallower choice that names a list is the fallback when no deeper choice does.
-3. A step no choice names offers its generic list (`fallback_<step>`).
-4. A step with no generic list either offers nothing.
+3. A choice made from a list parameter, such as a campaign or an organizational unit, names a list the same way. It ranks below the channel and every step choice, and the parameter that comes first in the URL outranks a later one.
+4. A step no choice names offers its generic list (`fallback_<step>`).
+5. A step with no generic list either offers nothing.
 
 The steps are asked in this order: `source`, `source_platform`, `medium`, `creative_format`, `specifications`, `placement`, `term`, `content`. The channel option names the source list through its `source` field, so the source step works like every later one.
 

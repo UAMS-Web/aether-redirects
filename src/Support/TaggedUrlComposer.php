@@ -9,8 +9,8 @@ namespace UAMSWeb\Aether\Redirects\Support;
  * (UAMS-Web/aether-redirects#26).
  *
  * The cascade starts at the channel list. Each later step offers the list named by
- * the deepest choice so far, the channel included, or the step's generic list when
- * no choice names one ({@see LookupCatalog::listForStep()}).
+ * the deepest choice so far, the channel included, then a list parameter's choice, or
+ * the step's generic list when no choice names one ({@see LookupCatalog::listForStep()}).
  *
  * Pure: the host's lists, generic lists and parameters are read into it elsewhere.
  */
@@ -48,7 +48,7 @@ final readonly class TaggedUrlComposer
      */
     public function listFor(string $step, TaggedUrlRequest $request): ?string
     {
-        return LookupCatalog::listForStep($step, $this->choicesBefore($step, $request), $this->genericLists[$step] ?? null);
+        return LookupCatalog::listForStep($step, $this->choicesBefore($step, $request), $this->genericLists[$step] ?? null, $this->parameterChoices($request));
     }
 
     /**
@@ -194,6 +194,28 @@ final readonly class TaggedUrlComposer
         $option = $optionId === null ? null : $this->catalog->option($optionId);
 
         return $option instanceof LookupOption ? TaggedUrl::value($option->value, $custom) : '';
+    }
+
+    /**
+     * The options chosen from list parameters, in URL order, that still exist.
+     *
+     * @param  TaggedUrlRequest  $request  The request so far
+     * @return list<LookupOption> The chosen options
+     */
+    private function parameterChoices(TaggedUrlRequest $request): array
+    {
+        $choices = [];
+
+        foreach ($this->listParameters() as $parameter) {
+            $id = $request->lists[$parameter->source] ?? null;
+            $option = $id === null ? null : $this->catalog->option($id);
+
+            if ($option instanceof LookupOption) {
+                $choices[] = $option;
+            }
+        }
+
+        return $choices;
     }
 
     /**

@@ -240,3 +240,69 @@ it('fills the vanity and QR values the system owns, lowercased, and never asks f
         ->and(TaggedUrlParameter::isReserved('qr_code'))->toBeTrue()
         ->and(TaggedUrlParameter::isReserved('vanity_path'))->toBeFalse();
 });
+
+/**
+ * The worked example's composer with a campaign and an organizational unit list parameter, in that order.
+ *
+ * @param  list<LookupOption>  $extra  Options to add to the example's catalog.
+ */
+function taggedListParameterComposer(array $extra): TaggedUrlComposer
+{
+    return new TaggedUrlComposer(
+        new LookupCatalog([], [
+            new LookupOption('src-poster', 'print-sources', 'Poster', 'poster'),
+            new LookupOption('ch-print', 'channels', 'Print', 'print', pointers: ['term' => 'channel-terms']),
+            new LookupOption('src-flyer', 'print-sources', 'Flyer', 'flyer', pointers: ['term' => 'source-terms']),
+            new LookupOption('cmp-flu', 'campaigns', 'Flu', 'flu', pointers: ['term' => 'flu-terms', 'content' => 'flu-content']),
+            new LookupOption('cmp-plain', 'campaigns', 'Plain', 'plain'),
+            new LookupOption('ou-com', 'org-units', 'Communications', 'com', pointers: ['term' => 'com-terms', 'content' => 'com-content', 'placement' => 'com-placements']),
+            ...$extra,
+        ]),
+        'channels',
+        ['term' => 'generic-terms'],
+        [
+            new TaggedUrlParameter('campaign', TaggedUrlParameter::FROM_LIST, 'campaigns'),
+            new TaggedUrlParameter('org_unit', TaggedUrlParameter::FROM_LIST, 'org-units'),
+        ],
+    );
+}
+
+it('offers the list a campaign names for a step, and the generic list when it names none', function (): void {
+    $composer = taggedListParameterComposer([]);
+    $flu = new TaggedUrlRequest('https://uams.edu/', lists: ['campaigns' => 'cmp-flu']);
+    $plain = new TaggedUrlRequest('https://uams.edu/', lists: ['campaigns' => 'cmp-plain']);
+
+    expect($composer->listFor('term', $flu))->toBe('flu-terms')
+        ->and($composer->listFor('term', $plain))->toBe('generic-terms')
+        ->and($composer->listFor('term', new TaggedUrlRequest('https://uams.edu/')))->toBe('generic-terms');
+});
+
+it('offers the list an organizational unit names when no campaign does', function (): void {
+    $composer = taggedListParameterComposer([]);
+    $request = new TaggedUrlRequest('https://uams.edu/', lists: ['campaigns' => 'cmp-plain', 'org-units' => 'ou-com']);
+
+    expect($composer->listFor('term', $request))->toBe('com-terms')
+        ->and($composer->listFor('placement', $request))->toBe('com-placements');
+});
+
+it('lets a campaign outrank an organizational unit for the same step', function (): void {
+    $request = new TaggedUrlRequest('https://uams.edu/', lists: ['campaigns' => 'cmp-flu', 'org-units' => 'ou-com']);
+
+    expect(taggedListParameterComposer([])->listFor('term', $request))->toBe('flu-terms')
+        ->and(taggedListParameterComposer([])->listFor('content', $request))->toBe('flu-content');
+});
+
+it('lets the channel and a step choice outrank a list parameter choice', function (): void {
+    $composer = taggedListParameterComposer([]);
+    $channel = new TaggedUrlRequest('https://uams.edu/', channel: 'ch-print', lists: ['campaigns' => 'cmp-flu']);
+    $step = new TaggedUrlRequest('https://uams.edu/', channel: 'ch-print', steps: ['source' => 'src-flyer'], lists: ['campaigns' => 'cmp-flu']);
+
+    expect($composer->listFor('term', $channel))->toBe('channel-terms')
+        ->and($composer->listFor('term', $step))->toBe('source-terms');
+});
+
+it('skips a list parameter choice that no longer exists', function (): void {
+    $request = new TaggedUrlRequest('https://uams.edu/', lists: ['campaigns' => 'gone', 'org-units' => 'ou-com']);
+
+    expect(taggedListParameterComposer([])->listFor('term', $request))->toBe('com-terms');
+});
