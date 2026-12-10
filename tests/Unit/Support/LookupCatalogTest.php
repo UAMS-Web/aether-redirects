@@ -181,3 +181,13 @@ it('offers the same options as before for a list with no exclusions', function (
 
     expect(lookupValues($catalog->options('all')))->toBe(['all', 'poster']);
 });
+
+it('matches an excluded value exactly, not as a number', function (): void {
+    $catalog = new LookupCatalog(
+        ['all' => ['units']],
+        [new LookupOption('u1', 'units', 'One', '1'), new LookupOption('u2', 'units', 'Ten', '10'), new LookupOption('u3', 'units', 'Zero one', '01')],
+        ['all' => ['01', '1e1']],
+    );
+
+    expect(lookupValues($catalog->options('all')))->toBe(['1', '10']);
+});
