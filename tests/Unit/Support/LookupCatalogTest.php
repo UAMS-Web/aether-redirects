@@ -152,3 +152,54 @@ it('ranks list parameter choices below every step choice and above the generic l
         ->and(LookupCatalog::listForStep('placement', [], 'generic', [$campaign, $unit]))->toBe('generic')
         ->and(LookupCatalog::listForStep('term', [], 'generic'))->toBe('generic');
 });
+
+it('leaves an excluded value out of one composed list while its own list and another composed list still offer it', function (): void {
+    $catalog = new LookupCatalog(
+        ['display' => ['third-party', 'video'], 'general' => ['third-party', 'video']],
+        [
+            new LookupOption('t1', 'third-party', 'Meta', 'meta'),
+            new LookupOption('v1', 'video', 'Hulu', 'hulu'),
+            new LookupOption('v2', 'video', 'Vimeo', 'vimeo', order: 1),
+        ],
+        ['display' => ['hulu', 'vimeo']],
+    );
+
+    expect(lookupValues($catalog->options('display')))->toBe(['meta'])
+        ->and(lookupValues($catalog->options('general')))->toBe(['meta', 'hulu', 'vimeo'])
+        ->and(lookupValues($catalog->options('video')))->toBe(['hulu', 'vimeo']);
+});
+
+it("applies a list's exclusions to its own options and to its nested members, not to the lists above it", function (): void {
+    $catalog = new LookupCatalog(
+        ['top' => ['mid'], 'mid' => ['leaf']],
+        [
+            new LookupOption('m1', 'mid', 'Mid', 'mid'),
+            new LookupOption('l1', 'leaf', 'Leaf', 'leaf'),
+            new LookupOption('t1', 'top', 'Top', 'top'),
+        ],
+        ['mid' => ['leaf', 'mid']],
+    );
+
+    expect(lookupValues($catalog->options('mid')))->toBe([])
+        ->and(lookupValues($catalog->options('top')))->toBe(['top', 'mid', 'leaf']);
+});
+
+it('offers the same options as before for a list with no exclusions', function (): void {
+    $catalog = new LookupCatalog(
+        ['all' => ['print']],
+        [new LookupOption('a1', 'all', 'All', 'all'), new LookupOption('p1', 'print', 'Poster', 'poster')],
+        ['other' => ['poster']],
+    );
+
+    expect(lookupValues($catalog->options('all')))->toBe(['all', 'poster']);
+});
+
+it('matches an excluded value exactly, not as a number', function (): void {
+    $catalog = new LookupCatalog(
+        ['all' => ['units']],
+        [new LookupOption('u1', 'units', 'One', '1'), new LookupOption('u2', 'units', 'Ten', '10'), new LookupOption('u3', 'units', 'Zero one', '01')],
+        ['all' => ['01', '1e1']],
+    );
+
+    expect(lookupValues($catalog->options('all')))->toBe(['1', '10']);
+});

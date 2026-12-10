@@ -12,6 +12,10 @@ namespace UAMSWeb\Aether\Redirects\Support;
  *   each member list in member order. An option whose value is already present is
  *   skipped, so a composed list shows no repeats. A member that leads back to a
  *   list already being read is not read again.
+ * - **A list's exclusions** are option values it leaves out of everything it
+ *   collects, its own options and its members' (and theirs), and nothing else: the
+ *   same option is still offered by its own list and by another list that does not
+ *   exclude it.
  * - **A cascade step's list** is named by the deepest choice that names one for
  *   that step; shallower choices are fallbacks. Below every channel and step choice
  *   come the choices made from list parameters, the earlier parameter first
@@ -31,10 +35,12 @@ final readonly class LookupCatalog
     /**
      * @param  array<string, list<string>>  $members  The member list ids of each composed list, by list id
      * @param  iterable<LookupOption>  $options  Every option, of every list
+     * @param  array<string, list<string>>  $exclusions  The option values each list leaves out, by list id
      */
     public function __construct(
         private array $members,
         iterable $options,
+        private array $exclusions = [],
     ) {
         // Group options by the list they belong to; an option in no list is unreachable.
         $grouped = [];
@@ -63,7 +69,7 @@ final readonly class LookupCatalog
     public function options(string $listId): array
     {
         $collected = [];
-        $this->collect($listId, $collected, []);
+        $this->collect($listId, $collected, [], $this->exclusions[$listId] ?? []);
 
         return array_values($collected);
     }
@@ -126,8 +132,9 @@ final readonly class LookupCatalog
      * @param  string  $listId  The list being read
      * @param  array<string, LookupOption>  $collected  The options gathered so far, by value
      * @param  array<string, string>  $reading  The lists already on the path to this one, by id
+     * @param  list<string>  $excluded  The option values the list being offered leaves out
      */
-    private function collect(string $listId, array &$collected, array $reading): void
+    private function collect(string $listId, array &$collected, array $reading, array $excluded): void
     {
         // A member that leads back to a list on this path would never end.
         if (isset($reading[$listId])) {
@@ -136,16 +143,16 @@ final readonly class LookupCatalog
 
         $reading[$listId] = $listId;
 
-        // The list's own options first, skipping retired ones and values already present.
+        // The list's own options first, skipping retired ones, excluded values and values already present.
         foreach ($this->optionsByList[$listId] ?? [] as $option) {
-            if ($option->active && ! isset($collected[$option->value])) {
+            if ($option->active && ! \in_array($option->value, $excluded, true) && ! isset($collected[$option->value])) {
                 $collected[$option->value] = $option;
             }
         }
 
         // Then each member list, in member order.
         foreach ($this->members[$listId] ?? [] as $memberId) {
-            $this->collect($memberId, $collected, $reading);
+            $this->collect($memberId, $collected, $reading, $excluded);
         }
     }
 }

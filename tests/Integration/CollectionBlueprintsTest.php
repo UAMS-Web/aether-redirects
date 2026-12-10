@@ -81,6 +81,6 @@ it('keeps every field handle the host blueprints had', function (string $collect
         'rejection_reason', 'generated_back_half',
     ]],
     'redirect hosts' => ['redirect_hosts', 'redirect_host', ['host']],
-    'lookup lists' => ['lookup_lists', 'lookup_list', ['members']],
+    'lookup lists' => ['lookup_lists', 'lookup_list', ['members', 'excluded_values']],
     'lookup options' => ['lookup_options', 'lookup_option', ['value', 'list', ...TaggedUrlLookup::steps(), 'active', 'order']],
 ]);

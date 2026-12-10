@@ -95,6 +95,7 @@ function taggedLookupExample(): void
     taggedLookupEntry(TaggedUrlLookup::LISTS_COLLECTION, 'extra-sources', ['title' => 'Extra sources']);
     taggedLookupEntry(TaggedUrlLookup::LISTS_COLLECTION, 'generic-media', ['title' => 'Generic media']);
     taggedLookupEntry(TaggedUrlLookup::LISTS_COLLECTION, 'all-media', ['title' => 'All media', 'members' => [null, 'generic-media', 7]]);
+    taggedLookupEntry(TaggedUrlLookup::LISTS_COLLECTION, 'no-tiktok-sources', ['title' => 'Sources without TikTok', 'members' => ['social-sources', 'extra-sources'], 'excluded_values' => ['tiktok', 12]]);
 
     taggedLookupEntry(TaggedUrlLookup::OPTIONS_COLLECTION, 'ch-social', ['title' => 'Social', 'value' => 'social', 'list' => ['channels'], 'source' => ['social-sources']]);
     taggedLookupEntry(TaggedUrlLookup::OPTIONS_COLLECTION, 'src-facebook', ['title' => 'Facebook', 'value' => 'facebook', 'list' => 'social-sources', 'order' => 2, 'medium' => 'facebook-media']);
@@ -139,6 +140,16 @@ it("reads the channel list, composed lists and each step's generic list from the
         ->and(taggedReadIds(app(TaggedUrlLookupReader::class)->catalog()->options('all-media')))->toBe(['med-other'])
         ->and($composer->listFor('medium', new TaggedUrlRequest('https://uams.edu/', channel: 'ch-social', steps: ['source' => 'src-facebook'])))
         ->toBe('facebook-media');
+});
+
+it("leaves a composed list's excluded values out of what it offers, and only of that list", function (): void {
+    taggedLookupExample();
+
+    $catalog = app(TaggedUrlLookupReader::class)->catalog();
+
+    expect(taggedReadIds($catalog->options('no-tiktok-sources')))->toBe(['src-linkedin', 'src-facebook'])
+        ->and(taggedReadIds($catalog->options('extra-sources')))->toBe(['src-tiktok'])
+        ->and(taggedReadIds($catalog->options('social-sources')))->toBe(['src-linkedin', 'src-facebook', 'src-tiktok']);
 });
 
 it('composes the URL from the parameters the global defines', function (): void {
