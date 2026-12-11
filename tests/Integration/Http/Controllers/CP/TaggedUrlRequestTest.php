@@ -51,7 +51,7 @@ beforeEach(function (): void {
     Assert::assertInstanceOf(StatamicCollection::class, $collection);
     $collection->save();
 
-    turParameters(['parameters' => taggedSets(['utm_campaign', 'utm_id', 'utm_marketing_tactic'])]);
+    turParameters(['parameters' => taggedSets(['utm_id', 'utm_campaign', 'utm_marketing_tactic'])]);
 });
 
 /**
