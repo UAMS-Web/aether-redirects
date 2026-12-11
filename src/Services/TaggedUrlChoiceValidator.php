@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\Redirects\Services;
 
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use UAMSWeb\Aether\Redirects\Support\LookupOption;
 use UAMSWeb\Aether\Redirects\Support\TaggedUrlLookup;
@@ -16,8 +17,8 @@ use UAMSWeb\Aether\Redirects\Support\TaggedUrlRequest;
  *
  * Nothing the form said is trusted: a chosen option must be one the cascade offers at that
  * step given the earlier choices, a list choice must belong to a list a parameter reads, a
- * custom value is bounded text, and a field no parameter reads is refused rather than
- * dropped, so a submission that meant to set it is not saved without it.
+ * custom value is bounded text, a date field holds a day, and a field no parameter reads is
+ * refused rather than dropped, so a submission that meant to set it is not saved without it.
  */
 final readonly class TaggedUrlChoiceValidator
 {
@@ -70,11 +71,19 @@ final readonly class TaggedUrlChoiceValidator
 
         // Request fields: bounded text, by the handles a parameter reads
         $fields = [];
+        $dateFields = $composer->dateFields();
 
         foreach (array_keys($readFields) as $handle) {
             $value = $input[$handle] ?? null;
 
             if ($value === null) {
+                continue;
+            }
+
+            // A date field takes a day or nothing, and its refusal names the parameter
+            if (isset($dateFields[$handle]) && $this->isFilled($value) && ! $this->isDay($value)) {
+                $errors[$handle] = [__('The :name parameter must be a date as YYYY-MM-DD.', ['name' => $dateFields[$handle]])];
+
                 continue;
             }
 
@@ -225,6 +234,17 @@ final readonly class TaggedUrlChoiceValidator
         }
 
         return $value;
+    }
+
+    /**
+     * Whether a submitted value is a day of the calendar written as `YYYY-MM-DD`.
+     *
+     * @param  mixed  $value  The submitted value
+     */
+    private function isDay(mixed $value): bool
+    {
+        return \is_string($value)
+            && Validator::make(['day' => trim($value)], ['day' => 'date_format:Y-m-d'])->passes();
     }
 
     /**

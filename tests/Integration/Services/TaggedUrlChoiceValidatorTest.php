@@ -138,3 +138,55 @@ it('compares ids as exact text, so a number that reads as another id is not that
     expect(tcvValidate(['lists' => ['10' => 'opt-ten']])->lists)->toBe([10 => 'opt-ten'])
         ->and(array_keys(tcvErrors(['lists' => ['1e1' => 'opt-ten']])))->toBe(['lists.1e1']);
 });
+
+/**
+ * Save parameters with two date fields, `launch` and `end`, beside a text field, `note`.
+ */
+function tcvDateParameters(): void
+{
+    tcParameters([...tcDefaultParameters(), 'parameters' => taggedSets([], [
+        ['name' => 'utm_date', 'source_type' => 'request_field', 'request_field' => 'launch', 'input_type' => 'date'],
+        ['name' => 'utm_end', 'source_type' => 'request_field', 'request_field' => 'end', 'input_type' => 'date'],
+        ['name' => 'utm_note', 'source_type' => 'request_field', 'request_field' => 'note'],
+    ])]);
+}
+
+it('keeps a day typed in a date field, trimmed, and leaves a blank one out', function (mixed $value, array $expected): void {
+    tcvDateParameters();
+
+    expect(tcvValidate(['launch' => $value])->fields)->toBe($expected);
+})->with([
+    'a day' => ['2026-03-01', ['launch' => '2026-03-01']],
+    'a leap day with blanks around it' => [' 2028-02-29 ', ['launch' => '2028-02-29']],
+    'nothing' => [null, []],
+    'only blanks' => ['  ', []],
+]);
+
+it('refuses anything but a calendar day in a date field, naming the parameter', function (mixed $value): void {
+    tcvDateParameters();
+
+    expect(tcvErrors(['launch' => $value]))->toBe(['launch' => ['The utm_date parameter must be a date as YYYY-MM-DD.']]);
+})->with([
+    'words' => ['next week'],
+    'another order' => ['03-01-2026'],
+    'no leading zeros' => ['2026-3-1'],
+    'a day the month has not' => ['2026-02-29'],
+    'a thirteenth month' => ['2026-13-01'],
+    'a time after the day' => ['2026-03-01 10:00'],
+    'text before the day' => ['on 2026-03-01'],
+    'a list' => [['2026-03-01']],
+    'a number' => [20260301],
+]);
+
+it('refuses every date field that holds no day, not only the first', function (): void {
+    tcvDateParameters();
+
+    expect(array_keys(tcvErrors(['launch' => 'soon', 'end' => 'later'])))->toBe(['launch', 'end']);
+});
+
+it('leaves a text field as it was', function (): void {
+    tcvDateParameters();
+
+    expect(tcvValidate(['note' => ' next week '])->fields)->toBe(['note' => 'next week'])
+        ->and(tcvErrors(['note' => ['x']]))->toBe(['note' => ['This must be text.']]);
+});

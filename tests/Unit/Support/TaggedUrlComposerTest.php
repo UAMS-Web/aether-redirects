@@ -341,3 +341,18 @@ it('steers a later step by the choice of a list-sourced campaign', function (): 
         ->and($composer->compose($request))->toBe('https://uams.edu/?utm_campaign=flu&utm_term=shot')
         ->and($composer->requestFields())->toBe([]);
 });
+
+it('names each date field once, by the first parameter that asks for a date', function (): void {
+    $composer = taggedExampleComposer([
+        new TaggedUrlParameter('typed', TaggedUrlParameter::FROM_REQUEST_FIELD, 'launch'),
+        new TaggedUrlParameter('utm_date', TaggedUrlParameter::FROM_REQUEST_FIELD, 'launch', TaggedUrlParameter::DATE_INPUT),
+        new TaggedUrlParameter('again', TaggedUrlParameter::FROM_REQUEST_FIELD, 'launch', TaggedUrlParameter::DATE_INPUT),
+        new TaggedUrlParameter('utm_end', TaggedUrlParameter::FROM_REQUEST_FIELD, 'end', TaggedUrlParameter::DATE_INPUT),
+        new TaggedUrlParameter('utm_qr', TaggedUrlParameter::FROM_REQUEST_FIELD, TaggedUrlParameter::reservedFields()['qr'], TaggedUrlParameter::DATE_INPUT),
+        new TaggedUrlParameter('utm_note', TaggedUrlParameter::FROM_REQUEST_FIELD, 'note'),
+    ]);
+    $request = new TaggedUrlRequest('https://uams.edu/', fields: ['launch' => '2026-03-01']);
+
+    expect($composer->dateFields())->toBe(['launch' => 'utm_date', 'end' => 'utm_end'])
+        ->and($composer->compose($request))->toBe('https://uams.edu/?typed=2026-03-01&utm_date=2026-03-01&again=2026-03-01');
+});

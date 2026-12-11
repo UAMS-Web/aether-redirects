@@ -104,6 +104,18 @@ tabs:
                             if:
                               source_type: 'equals request_field'
                         -
+                          handle: input_type
+                          field:
+                            type: button_group
+                            display: Input
+                            instructions: 'What the requester fills the field with. A date is picked from a calendar and written as YYYY-MM-DD.'
+                            default: text
+                            options:
+                              text: Text
+                              date: Date
+                            if:
+                              source_type: 'equals request_field'
+                        -
                           handle: list
                           field:
                             type: entries

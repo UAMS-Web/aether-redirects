@@ -123,3 +123,22 @@ it('reads the first id of an entries field value', function (mixed $value, ?stri
     'null' => [null, null],
     'a number' => [5, null],
 ]);
+
+it('asks for a date only of a request field set to the date input', function (array $fields, bool $date): void {
+    /** @var array<string, mixed> $fields */
+    $parameters = TaggedUrlParameter::fromGlobal(taggedSets([], [['name' => 'utm_date', ...$fields]]));
+
+    expect($parameters)->toHaveCount(1)
+        ->and($parameters[0]->input)->toBe($date ? TaggedUrlParameter::DATE_INPUT : null);
+})->with([
+    'the date input' => [['source_type' => 'request_field', 'request_field' => 'launch', 'input_type' => 'date'], true],
+    'the text input' => [['source_type' => 'request_field', 'request_field' => 'launch', 'input_type' => 'text'], false],
+    'no input choice' => [['source_type' => 'request_field', 'request_field' => 'launch'], false],
+    'a fixed value with a stored date input' => [['source_type' => 'fixed_value', 'fixed_value' => 'x', 'input_type' => 'date'], false],
+]);
+
+it('gives no standard parameter a date input', function (): void {
+    $parameters = TaggedUrlParameter::fromGlobal([['type' => 'utm_id', 'input_type' => 'date']]);
+
+    expect($parameters[0]->input)->toBeNull();
+});

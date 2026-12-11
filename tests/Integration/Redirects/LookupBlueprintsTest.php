@@ -244,7 +244,7 @@ it('offers a custom set its name and each source, showing only the matching valu
     Assert::assertIsArray($sources);
     Assert::assertIsArray($steps);
 
-    expect(array_keys($fields))->toBe(['name', 'source_type', 'request_field', 'list', 'fixed_value', 'cascade_step'])
+    expect(array_keys($fields))->toBe(['name', 'source_type', 'request_field', 'input_type', 'list', 'fixed_value', 'cascade_step'])
         ->and(array_keys($sources))->toBe(['request_field', 'list', 'fixed_value', 'cascade_step'])
         ->and($fields['name']['validate'])->toContain('required')
         ->and($fields['list']['collections'])->toBe([TaggedUrlLookup::LISTS_COLLECTION])
@@ -382,3 +382,11 @@ it('builds the publish form and field meta the Control Panel renders for each bl
     'the options collection' => [lookupOptionBlueprint(...)],
     'the parameters global set' => [lookupParametersBlueprint(...)],
 ]);
+
+it('offers a request field a text or a date input, text by default', function (): void {
+    $input = lookupParameterSets()['custom']['input_type'];
+
+    expect($input['options'])->toBe(['text' => 'Text', 'date' => 'Date'])
+        ->and($input['default'])->toBe('text')
+        ->and($input['if'])->toBe(['source_type' => 'equals request_field']);
+});

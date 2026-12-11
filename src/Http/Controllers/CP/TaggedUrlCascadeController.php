@@ -66,6 +66,7 @@ final class TaggedUrlCascadeController extends CpController
             'steps' => $steps,
             'lists' => $lists,
             'fields' => $composer->requestFields(),
+            'date_fields' => array_keys($composer->dateFields()),
         ]);
     }
 

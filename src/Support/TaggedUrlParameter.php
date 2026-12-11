@@ -50,6 +50,12 @@ final readonly class TaggedUrlParameter
     public const string CASCADE_STEP_SOURCE = 'cascade_step';
 
     /**
+     * The input choice a custom set stores to have its request field filled with a date
+     * (UAMS-Web/aether-redirects#243).
+     */
+    public const string DATE_INPUT = 'date';
+
+    /**
      * The request field handles the system fills on a vanity request, which a requester never types
      * (UAMS-Web/aether-redirects#125).
      *
@@ -103,11 +109,13 @@ final readonly class TaggedUrlParameter
      * @param  string  $name  The parameter's name in the URL
      * @param  string  $from  Where its value comes from, one of the `FROM_*` constants
      * @param  string  $source  The step, request field handle, list id or fixed text it reads
+     * @param  string|null  $input  {@see DATE_INPUT} when its request field is filled with a date, else null
      */
     public function __construct(
         public string $name,
         public string $from,
         public string $source,
+        public ?string $input = null,
     ) {}
 
     /**
@@ -198,7 +206,10 @@ final readonly class TaggedUrlParameter
             return null;
         }
 
-        return new self($name, $from === self::CASCADE_STEP_SOURCE ? self::FROM_STEP : $from, $source);
+        // Only a request field has an input to choose.
+        $input = $from === self::FROM_REQUEST_FIELD && ($set['input_type'] ?? null) === self::DATE_INPUT ? self::DATE_INPUT : null;
+
+        return new self($name, $from === self::CASCADE_STEP_SOURCE ? self::FROM_STEP : $from, $source, $input);
     }
 
     /**

@@ -114,6 +114,26 @@ final readonly class TaggedUrlComposer
     }
 
     /**
+     * The request fields a requester fills with a date, by handle (UAMS-Web/aether-redirects#243).
+     *
+     * A field is a date field when any parameter that reads it asks for a date. The handles the
+     * system fills are left out, since nobody types them.
+     *
+     * @return array<string, string> The name of the first parameter that asks for a date, by handle, in URL order
+     */
+    public function dateFields(): array
+    {
+        $fields = [];
+        foreach ($this->parameters as $parameter) {
+            if ($parameter->input === TaggedUrlParameter::DATE_INPUT && ! TaggedUrlParameter::isReserved($parameter->source)) {
+                $fields[$parameter->source] ??= $parameter->name;
+            }
+        }
+
+        return $fields;
+    }
+
+    /**
      * The options a lookup list offers, outside the cascade.
      *
      * @param  string  $listId  The list entry's id
