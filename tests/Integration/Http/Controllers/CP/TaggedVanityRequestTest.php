@@ -47,10 +47,10 @@ beforeEach(function (): void {
     // A site whose parameters read the vanity URL and the QR flag the system fills
     tcParameters([
         ...tcDefaultParameters(),
-        'custom_parameters' => [
-            ['name' => 'utm_vanity', 'enabled' => true, 'order' => 1, 'source_type' => 'request_field', 'request_field' => 'vanity_url'],
-            ['name' => 'utm_qr', 'enabled' => true, 'order' => 2, 'source_type' => 'request_field', 'request_field' => 'qr_code'],
-        ],
+        'parameters' => taggedSets(['utm_source', 'utm_medium', 'utm_campaign'], [
+            ['name' => 'utm_vanity', 'source_type' => 'request_field', 'request_field' => 'vanity_url'],
+            ['name' => 'utm_qr', 'source_type' => 'request_field', 'request_field' => 'qr_code'],
+        ]),
     ]);
 });
 

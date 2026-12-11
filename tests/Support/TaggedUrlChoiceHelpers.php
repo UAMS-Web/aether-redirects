@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__.'/TaggedUrlSets.php';
+
 use PHPUnit\Framework\Assert;
 use Statamic\Entries\Collection as StatamicCollection;
 use Statamic\Entries\Entry as StatamicEntry;
@@ -87,12 +89,11 @@ function tcDefaultParameters(): array
         TaggedUrlLookup::CHANNEL_LIST_FIELD => ['channels'],
         'fallback_source' => ['generic-sources'],
         'fallback_medium' => ['generic-media'],
-        'standard_parameters' => ['utm_source', 'utm_medium', 'utm_campaign'],
-        'custom_parameters' => [
-            ['name' => 'audience', 'enabled' => true, 'order' => 1, 'source_type' => 'list', 'list' => ['audiences']],
-            ['name' => 'vanity', 'enabled' => true, 'order' => 2, 'source_type' => 'request_field', 'request_field' => 'vanity_path'],
-            ['name' => 'region', 'enabled' => true, 'order' => 3, 'source_type' => 'list', 'list' => ['regions']],
-        ],
+        'parameters' => taggedSets(['utm_source', 'utm_medium', 'utm_campaign'], [
+            ['name' => 'audience', 'source_type' => 'list', 'list' => ['audiences']],
+            ['name' => 'vanity', 'source_type' => 'request_field', 'request_field' => 'vanity_path'],
+            ['name' => 'region', 'source_type' => 'list', 'list' => ['regions']],
+        ]),
     ];
 }
 

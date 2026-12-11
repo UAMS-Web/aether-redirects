@@ -69,10 +69,7 @@ class TaggedUrlLookupReader
     {
         $variables = $this->parameters();
 
-        return TaggedUrlParameter::fromGlobal(
-            $variables?->get('standard_parameters'),
-            $variables?->get('custom_parameters'),
-        );
+        return TaggedUrlParameter::fromGlobal($variables?->get('parameters'));
     }
 
     /**

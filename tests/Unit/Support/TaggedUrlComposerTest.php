@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__.'/../../Support/TaggedUrlSets.php';
+
 use UAMSWeb\Aether\Redirects\Support\LookupCatalog;
 use UAMSWeb\Aether\Redirects\Support\LookupOption;
 use UAMSWeb\Aether\Redirects\Support\TaggedUrlComposer;
@@ -126,7 +128,7 @@ it('skips a chosen option that no longer exists', function (): void {
 
 it('composes the tagged URL from steps, lists, request fields and fixed values', function (): void {
     $composer = taggedExampleComposer([
-        ...TaggedUrlParameter::fromGlobal(['utm_source', 'utm_medium', 'utm_campaign'], []),
+        ...TaggedUrlParameter::fromGlobal(taggedSets(['utm_source', 'utm_medium', 'utm_campaign'])),
         new TaggedUrlParameter('org_unit', TaggedUrlParameter::FROM_LIST, 'org-units'),
         new TaggedUrlParameter('placement', TaggedUrlParameter::FROM_STEP, 'placement'),
         new TaggedUrlParameter('qr', TaggedUrlParameter::FROM_FIXED_VALUE, '1'),
@@ -150,7 +152,7 @@ it('composes the tagged URL from steps, lists, request fields and fixed values',
 
 it("leaves out a parameter the request gives no value for, and keeps a retired choice's value", function (): void {
     $composer = taggedExampleComposer([
-        ...TaggedUrlParameter::fromGlobal(['utm_source', 'utm_medium', 'utm_term', 'utm_campaign'], []),
+        ...TaggedUrlParameter::fromGlobal(taggedSets(['utm_source', 'utm_medium', 'utm_term', 'utm_campaign'])),
         new TaggedUrlParameter('org_unit', TaggedUrlParameter::FROM_LIST, 'org-units'),
     ]);
 
@@ -161,7 +163,7 @@ it("leaves out a parameter the request gives no value for, and keeps a retired c
 
 it('leaves every utm_* parameter out when the request suppresses them', function (): void {
     $composer = taggedExampleComposer([
-        ...TaggedUrlParameter::fromGlobal(['utm_source'], []),
+        ...TaggedUrlParameter::fromGlobal(taggedSets(['utm_source'])),
         new TaggedUrlParameter('org_unit', TaggedUrlParameter::FROM_LIST, 'org-units'),
     ]);
 
@@ -305,4 +307,37 @@ it('skips a list parameter choice that no longer exists', function (): void {
     $request = new TaggedUrlRequest('https://uams.edu/', lists: ['campaigns' => 'gone', 'org-units' => 'ou-com']);
 
     expect(taggedListParameterComposer([])->listFor('term', $request))->toBe('com-terms');
+});
+
+it('asks the step a custom cascade set reads, and writes its answer in set order', function (): void {
+    $composer = taggedExampleComposer(TaggedUrlParameter::fromGlobal([
+        ['type' => 'custom', 'name' => 'utm_placement', 'source_type' => 'cascade_step', 'cascade_step' => 'placement'],
+        ['type' => 'utm_source'],
+    ]));
+    $answered = new TaggedUrlRequest('https://uams.edu/', channel: 'ch-social', steps: ['source' => 'src-linkedin', 'placement' => 'pl-story']);
+    $unanswered = new TaggedUrlRequest('https://uams.edu/', channel: 'ch-social', steps: ['source' => 'src-linkedin']);
+
+    expect($composer->stepsInUse())->toBe(['source', 'placement'])
+        ->and($composer->compose($answered))->toBe('https://uams.edu/?utm_placement=story&utm_source=linkedin')
+        ->and($composer->compose($unanswered))->toBe('https://uams.edu/?utm_source=linkedin');
+});
+
+it('steers a later step by the choice of a list-sourced campaign', function (): void {
+    $composer = new TaggedUrlComposer(
+        new LookupCatalog([], [
+            new LookupOption('cmp-flu', 'campaigns', 'Flu', 'flu', pointers: ['term' => 'flu-terms']),
+            new LookupOption('t-shot', 'flu-terms', 'Shot', 'shot'),
+        ]),
+        null,
+        ['term' => 'generic-terms'],
+        TaggedUrlParameter::fromGlobal([
+            ['type' => 'utm_campaign', 'source_type' => 'list', 'list' => ['campaigns']],
+            ['type' => 'utm_term'],
+        ]),
+    );
+    $request = new TaggedUrlRequest('https://uams.edu/', steps: ['term' => 't-shot'], lists: ['campaigns' => 'cmp-flu']);
+
+    expect($composer->listFor('term', $request))->toBe('flu-terms')
+        ->and($composer->compose($request))->toBe('https://uams.edu/?utm_campaign=flu&utm_term=shot')
+        ->and($composer->requestFields())->toBe([]);
 });

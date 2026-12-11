@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__.'/../../Support/TaggedUrlSets.php';
+
 use UAMSWeb\Aether\Redirects\Support\LookupCatalog;
 use UAMSWeb\Aether\Redirects\Support\LookupOption;
 use UAMSWeb\Aether\Redirects\Support\TaggedUrlComposer;
@@ -28,7 +30,7 @@ function wikiExampleComposer(): TaggedUrlComposer
         ]),
         'channels',
         ['medium' => 'generic-media'],
-        TaggedUrlParameter::fromGlobal(['utm_source', 'utm_medium', 'utm_campaign'], []),
+        TaggedUrlParameter::fromGlobal(taggedSets(['utm_source', 'utm_medium', 'utm_campaign'])),
     );
 }
 

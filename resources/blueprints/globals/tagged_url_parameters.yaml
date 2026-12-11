@@ -3,107 +3,144 @@ tabs:
     display: Parameters
     sections:
       -
-        display: 'Standard parameters'
-        instructions: 'The Google Analytics campaign parameters a tagged URL carries. Google asks for utm_source, utm_medium and utm_campaign on every tagged URL.'
+        display: Parameters
+        instructions: 'The parameters a tagged URL carries, in URL order: drag to reorder. Google asks for utm_source, utm_medium and utm_campaign on every tagged URL.'
         fields:
           -
-            handle: standard_parameters
+            handle: parameters
             field:
-              type: checkboxes
-              display: 'Standard parameters'
+              type: replicator
+              display: Parameters
               hide_display: true
-              inline: false
+              button_label: 'Add parameter'
               localizable: false
-              options:
-                utm_id: utm_id
-                utm_source: utm_source
-                utm_medium: utm_medium
-                utm_campaign: utm_campaign
-                utm_source_platform: utm_source_platform
-                utm_term: utm_term
-                utm_content: utm_content
-                utm_creative_format: utm_creative_format
-                utm_marketing_tactic: utm_marketing_tactic
-      -
-        display: 'Custom parameters'
-        instructions: 'Parameters beside the standard ones. Each takes its value from a request field, a lookup list or a fixed value.'
-        fields:
-          -
-            handle: custom_parameters
-            field:
-              type: grid
-              display: 'Custom parameters'
-              hide_display: true
-              mode: stacked
-              add_row: 'Add parameter'
-              reorderable: true
-              localizable: false
-              fields:
-                -
-                  handle: enabled
-                  field:
-                    type: toggle
-                    display: Enabled
-                    instructions: 'Off leaves the parameter out of every new URL.'
-                    default: true
-                    width: 33
-                -
-                  handle: name
-                  field:
-                    type: text
-                    display: 'Name in the URL'
-                    instructions: 'Letters, numbers and underscores.'
-                    placeholder: org_unit
-                    validate:
-                      - required
-                      - 'regex:/^[A-Za-z0-9_]+$/'
-                    width: 66
-                -
-                  handle: order
-                  field:
-                    type: integer
-                    display: Order
-                    instructions: 'Position in the URL, lowest first.'
-                    default: 0
-                    width: 33
-                -
-                  handle: source_type
-                  field:
-                    type: button_group
-                    display: 'Value comes from'
-                    default: list
-                    options:
-                      request_field: 'A request field'
-                      list: 'A lookup list'
-                      fixed_value: 'A fixed value'
-                    width: 66
-                -
-                  handle: request_field
-                  field:
-                    type: text
-                    display: 'Request field'
-                    instructions: 'The handle of the request form field.'
-                    if:
-                      source_type: 'equals request_field'
-                -
-                  handle: list
-                  field:
-                    type: entries
-                    display: List
-                    collections:
-                      - lookup_lists
-                    max_items: 1
-                    mode: default
-                    create: false
-                    if:
-                      source_type: 'equals list'
-                -
-                  handle: fixed_value
-                  field:
-                    type: text
-                    display: 'Fixed value'
-                    if:
-                      source_type: 'equals fixed_value'
+              validate:
+                - 'new UAMSWeb\Aether\Redirects\Rules\UniqueStandardParameters'
+                - 'new UAMSWeb\Aether\Redirects\Rules\UniqueParameterNames'
+              sets:
+                parameters:
+                  display: Parameters
+                  sets:
+                    utm_id:
+                      display: utm_id
+                      fields: []
+                    utm_source:
+                      display: utm_source
+                      fields: []
+                    utm_medium:
+                      display: utm_medium
+                      fields: []
+                    utm_campaign:
+                      display: utm_campaign
+                      fields:
+                        -
+                          handle: source_type
+                          field:
+                            type: button_group
+                            display: 'Value comes from'
+                            default: request_field
+                            options:
+                              request_field: 'A typed request field'
+                              list: 'A lookup list'
+                        -
+                          handle: list
+                          field:
+                            type: entries
+                            display: List
+                            collections:
+                              - lookup_lists
+                            max_items: 1
+                            mode: default
+                            create: false
+                            validate:
+                              - 'required_if:{this}.source_type,list'
+                            if:
+                              source_type: 'equals list'
+                    utm_source_platform:
+                      display: utm_source_platform
+                      fields: []
+                    utm_term:
+                      display: utm_term
+                      fields: []
+                    utm_content:
+                      display: utm_content
+                      fields: []
+                    utm_creative_format:
+                      display: utm_creative_format
+                      fields: []
+                    utm_marketing_tactic:
+                      display: utm_marketing_tactic
+                      fields: []
+                    custom:
+                      display: 'Custom parameter'
+                      fields:
+                        -
+                          handle: name
+                          field:
+                            type: text
+                            display: 'Name in the URL'
+                            instructions: 'Letters, numbers and underscores.'
+                            placeholder: org_unit
+                            validate:
+                              - required
+                              - 'regex:/^[A-Za-z0-9_]+$/'
+                        -
+                          handle: source_type
+                          field:
+                            type: button_group
+                            display: 'Value comes from'
+                            default: list
+                            options:
+                              request_field: 'A request field'
+                              list: 'A lookup list'
+                              fixed_value: 'A fixed value'
+                              cascade_step: 'A cascade step'
+                        -
+                          handle: request_field
+                          field:
+                            type: text
+                            display: 'Request field'
+                            instructions: 'The handle of the request form field.'
+                            if:
+                              source_type: 'equals request_field'
+                        -
+                          handle: list
+                          field:
+                            type: entries
+                            display: List
+                            collections:
+                              - lookup_lists
+                            max_items: 1
+                            mode: default
+                            create: false
+                            if:
+                              source_type: 'equals list'
+                        -
+                          handle: fixed_value
+                          field:
+                            type: text
+                            display: 'Fixed value'
+                            if:
+                              source_type: 'equals fixed_value'
+                        -
+                          handle: cascade_step
+                          field:
+                            type: select
+                            display: 'Cascade step'
+                            instructions: 'The step whose answer is the value.'
+                            options:
+                              source: source
+                              source_platform: source_platform
+                              medium: medium
+                              creative_format: creative_format
+                              specifications: specifications
+                              placement: placement
+                              term: term
+                              content: content
+                            validate:
+                              - 'required_if:{this}.source_type,cascade_step'
+                            if:
+                              source_type: 'equals cascade_step'
   fallbacks:
     display: 'Cascade lists'
     sections:

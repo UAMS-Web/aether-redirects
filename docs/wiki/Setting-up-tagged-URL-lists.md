@@ -39,8 +39,7 @@ Create the global set `tagged_url_parameters`. The add-on serves its blueprint, 
 | --- | --- |
 | `channel_list` | The list of marketing channels a request starts from. |
 | `fallback_<step>` | The generic list of a step, used when no choice made so far names a list for it. One field for each of the eight steps. |
-| `standard_parameters` | Which of the Google Analytics standard parameters a URL carries. |
-| `custom_parameters` | The site's own parameters, beside the standard ones. |
+| `parameters` | The parameters a tagged URL carries, one set each, in the order they appear in the URL. |
 
 ### The cascade
 
@@ -48,7 +47,7 @@ A requester starts with a channel. Each later step offers one list, chosen like 
 
 1. The deepest choice made so far that names a list for the step wins. A choice names a list through its downstream list field for that step.
 2. A shallower choice that names a list is the fallback when no deeper choice does.
-3. A choice made from a list parameter, such as a campaign or an organizational unit, names a list the same way. It ranks below the channel and every step choice, and the parameter that comes first in the URL outranks a later one.
+3. A choice made from a list parameter, such as a campaign or an organizational unit, names a list the same way. It ranks below the channel and every step choice, and the parameter that comes first in `parameters` outranks a later one.
 4. A step no choice names offers its generic list (`fallback_<step>`).
 5. A step with no generic list either offers nothing.
 
@@ -60,29 +59,38 @@ A list can include other lists. A composed list offers its own options first and
 
 A composed list can leave options out with **Excluded values**: option values it does not offer from its own options or its members', at any depth. The options stay available in their own lists and in any other list that includes them. A list with no excluded values offers what it always did.
 
+### The parameter list
+
+`parameters` is one list of sets, and a URL carries them in the list's order: dragging a set moves its parameter. A set that is switched off is left out of every new URL. There are nine standard sets, one for each Google Analytics campaign parameter, and a **Custom parameter** set for the site's own.
+
+Saving is refused when a standard parameter has more than one set, or when a custom set's `name` is the name of a standard set or of another custom set in the list. A set that is switched off counts.
+
 ### Standard parameters
 
-The Google Analytics campaign parameters ([URL builders: Collect campaign data with custom URLs](https://support.google.com/analytics/answer/10917952)) are built in, and their sources are fixed in code. The checkboxes only choose which of them a URL carries. Google asks for `utm_source`, `utm_medium` and `utm_campaign` on every tagged URL.
+The Google Analytics campaign parameters ([URL builders: Collect campaign data with custom URLs](https://support.google.com/analytics/answer/10917952)) are built in, and a set's type is the parameter's name. Their sources are fixed in code, except that the campaign can be chosen from a list. Google asks for `utm_source`, `utm_medium` and `utm_campaign` on every tagged URL.
 
 | Parameter | Value comes from |
 | --- | --- |
 | `utm_source` | The source step. |
 | `utm_source_platform`, `utm_medium`, `utm_creative_format`, `utm_term`, `utm_content` | The step of the same name. |
-| `utm_campaign`, `utm_marketing_tactic`, `utm_id` | The request field of the same name. |
+| `utm_marketing_tactic`, `utm_id` | The request field of the same name. |
+| `utm_campaign` | The request field of the same name, or the option chosen from a lookup list. |
+
+The `utm_campaign` set has two fields. `source_type` is **A typed request field** (the default) or **A lookup list**, and `list` names the list. A campaign chosen from a list can name the lists later steps offer, as any [list parameter's choice](#the-cascade) does.
 
 Google notes that `utm_creative_format` and `utm_marketing_tactic` are not currently reported in Google Analytics.
 
 ### Custom parameters
 
-Each row of `custom_parameters` is one parameter. It can be added, renamed, reordered, switched off or removed without a code change.
+Each **Custom parameter** set is one parameter. It can be added, renamed, moved, switched off or removed without a code change.
 
 | Field | Effect |
 | --- | --- |
-| `enabled` | Off leaves the parameter out of every new URL. |
-| `name` | The name in the URL: letters, numbers and underscores. A row with any other name is ignored. |
-| `order` | Position in the URL, lowest first, after the standard parameters. Rows with the same order keep their row order. |
-| `source_type` | Where the value comes from: a request field, a lookup list, or a fixed value. A row with none counts as a lookup list. |
-| `request_field`, `list`, `fixed_value` | The source that matches the type. A row with no source for its type is ignored. |
+| `name` | The name in the URL: letters, numbers and underscores. A set with any other name is ignored. |
+| `source_type` | Where the value comes from: a request field, a lookup list, a fixed value, or a cascade step. A set with none counts as a lookup list. |
+| `request_field`, `list`, `fixed_value`, `cascade_step` | The source that matches the type. A set with no source for its type is ignored. |
+
+A set whose source is a cascade step carries the option chosen at that step, so `utm_placement` reads the `placement` step. The requester is asked for the step, and the parameter is left off a URL when the step has no answer.
 
 ## Parameters the system fills on a vanity request
 
@@ -97,7 +105,7 @@ Add a parameter whose `source_type` is `request_field` and whose `request_field`
 
 ## How the URL is built
 
-- Parameters are added in order, standard first and then custom, each name and value percent-encoded, so a value with a space or an `&` still yields a valid URL.
+- Parameters are added in the order of the `parameters` list, each name and value percent-encoded, so a value with a space or an `&` still yields a valid URL.
 - A parameter with no value is left out.
 - A parameter the destination already carries is replaced, not repeated, and the destination's fragment stays at the end.
 - A free-text custom value typed beside a list choice is appended to the list's value with `_`, and the joined result is lowercased. With no custom value the list's value is used as it stands.
@@ -114,7 +122,7 @@ The lists:
 | Facebook media | Paid social (`paid_social`) | |
 | Generic media (the `medium` generic list) | Other (`other`) | |
 
-`standard_parameters` holds `utm_source`, `utm_medium` and `utm_campaign`. A request for `https://www.uams.edu/clinics/flu` chooses Social, then Facebook with the custom value `Spring Push`, then Paid social, and gives `utm_campaign` as `flu-2026`. The source step offered Social sources because the channel named it. The medium step offered Facebook media because Facebook, the deepest choice, named it; had Facebook named none, the generic list would have been offered. The URL is:
+`parameters` holds a `utm_source`, a `utm_medium` and a `utm_campaign` set, in that order. A request for `https://www.uams.edu/clinics/flu` chooses Social, then Facebook with the custom value `Spring Push`, then Paid social, and gives `utm_campaign` as `flu-2026`. The source step offered Social sources because the channel named it. The medium step offered Facebook media because Facebook, the deepest choice, named it; had Facebook named none, the generic list would have been offered. The URL is:
 
 ```text
 https://www.uams.edu/clinics/flu?utm_source=facebook_spring%20push&utm_medium=paid_social&utm_campaign=flu-2026

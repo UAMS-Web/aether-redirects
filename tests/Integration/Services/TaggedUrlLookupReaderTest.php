@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__.'/../../Support/TaggedUrlSets.php';
+
 use PHPUnit\Framework\Assert;
 use Statamic\Entries\Collection as StatamicCollection;
 use Statamic\Entries\Entry as StatamicEntry;
@@ -109,10 +111,9 @@ function taggedLookupExample(): void
         TaggedUrlLookup::CHANNEL_LIST_FIELD => ['channels'],
         'fallback_medium' => ['generic-media'],
         'fallback_placement' => [],
-        'standard_parameters' => ['utm_source', 'utm_medium', 'utm_campaign'],
-        'custom_parameters' => [
-            ['name' => 'qr', 'enabled' => true, 'order' => 1, 'source_type' => 'fixed_value', 'fixed_value' => '1'],
-        ],
+        'parameters' => taggedSets(['utm_source', 'utm_medium', 'utm_campaign'], [
+            ['name' => 'qr', 'source_type' => 'fixed_value', 'fixed_value' => '1'],
+        ]),
     ]);
 }
 

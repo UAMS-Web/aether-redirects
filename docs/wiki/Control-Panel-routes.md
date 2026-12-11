@@ -36,7 +36,7 @@ Each route checks the permission in [Permissions](Permissions.md) and answers `4
 GET <cp>/redirects/marketing/tagged-url/cascade?channel=<option id>&steps[source]=<option id>
 ```
 
-The query takes `channel`, `steps[<step>]` and `lists[<list id>]`, each an option id. The answer holds `channel` (the channel options), `steps` (each step an enabled parameter reads, with its options), `lists` (each list-sourced custom parameter, its list and options) and `fields` (the request field handles the parameters read). An option is its `id` and `label`. A step no enabled parameter reads is left out, an id that no longer exists is ignored, and a site with no lookup data gets an empty answer with a `200`. The request form calls it to narrow each list as choices are made.
+The query takes `channel`, `steps[<step>]` and `lists[<list id>]`, each an option id. The answer holds `channel` (the channel options), `steps` (each step an enabled parameter reads, with its options), `lists` (each list-sourced parameter, its list and options) and `fields` (the request field handles the parameters read). An option is its `id` and `label`. A step no enabled parameter reads is left out, an id that no longer exists is ignored, and a site with no lookup data gets an empty answer with a `200`. The request form calls it to narrow each list as choices are made.
 
 ## Reference
 
