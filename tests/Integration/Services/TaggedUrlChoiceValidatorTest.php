@@ -140,12 +140,13 @@ it('compares ids as exact text, so a number that reads as another id is not that
 });
 
 /**
- * Save parameters with a date field, `launch`, beside a text field, `note`.
+ * Save parameters with two date fields, `launch` and `end`, beside a text field, `note`.
  */
 function tcvDateParameters(): void
 {
     tcParameters([...tcDefaultParameters(), 'parameters' => taggedSets([], [
         ['name' => 'utm_date', 'source_type' => 'request_field', 'request_field' => 'launch', 'input_type' => 'date'],
+        ['name' => 'utm_end', 'source_type' => 'request_field', 'request_field' => 'end', 'input_type' => 'date'],
         ['name' => 'utm_note', 'source_type' => 'request_field', 'request_field' => 'note'],
     ])]);
 }
@@ -176,6 +177,12 @@ it('refuses anything but a calendar day in a date field, naming the parameter', 
     'a list' => [['2026-03-01']],
     'a number' => [20260301],
 ]);
+
+it('refuses every date field that holds no day, not only the first', function (): void {
+    tcvDateParameters();
+
+    expect(array_keys(tcvErrors(['launch' => 'soon', 'end' => 'later'])))->toBe(['launch', 'end']);
+});
 
 it('leaves a text field as it was', function (): void {
     tcvDateParameters();

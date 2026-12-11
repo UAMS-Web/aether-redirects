@@ -129,7 +129,7 @@ it('asks for a date only of a request field set to the date input', function (ar
     $parameters = TaggedUrlParameter::fromGlobal(taggedSets([], [['name' => 'utm_date', ...$fields]]));
 
     expect($parameters)->toHaveCount(1)
-        ->and($parameters[0]->date)->toBe($date);
+        ->and($parameters[0]->input)->toBe($date ? TaggedUrlParameter::DATE_INPUT : null);
 })->with([
     'the date input' => [['source_type' => 'request_field', 'request_field' => 'launch', 'input_type' => 'date'], true],
     'the text input' => [['source_type' => 'request_field', 'request_field' => 'launch', 'input_type' => 'text'], false],
@@ -140,5 +140,5 @@ it('asks for a date only of a request field set to the date input', function (ar
 it('gives no standard parameter a date input', function (): void {
     $parameters = TaggedUrlParameter::fromGlobal([['type' => 'utm_id', 'input_type' => 'date']]);
 
-    expect($parameters[0]->date)->toBeFalse();
+    expect($parameters[0]->input)->toBeNull();
 });

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\Redirects\Services;
 
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use UAMSWeb\Aether\Redirects\Support\LookupOption;
 use UAMSWeb\Aether\Redirects\Support\TaggedUrlLookup;
@@ -243,8 +244,7 @@ final readonly class TaggedUrlChoiceValidator
     private function isDay(mixed $value): bool
     {
         return \is_string($value)
-            && preg_match('/\A(\d{4})-(\d{2})-(\d{2})\z/', trim($value), $parts) === 1
-            && checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]);
+            && Validator::make(['day' => trim($value)], ['day' => 'date_format:Y-m-d'])->passes();
     }
 
     /**

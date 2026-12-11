@@ -109,13 +109,13 @@ final readonly class TaggedUrlParameter
      * @param  string  $name  The parameter's name in the URL
      * @param  string  $from  Where its value comes from, one of the `FROM_*` constants
      * @param  string  $source  The step, request field handle, list id or fixed text it reads
-     * @param  bool  $date  Whether its request field is filled with a date, as `YYYY-MM-DD`
+     * @param  string|null  $input  {@see DATE_INPUT} when its request field is filled with a date, else null
      */
     public function __construct(
         public string $name,
         public string $from,
         public string $source,
-        public bool $date = false,
+        public ?string $input = null,
     ) {}
 
     /**
@@ -207,9 +207,9 @@ final readonly class TaggedUrlParameter
         }
 
         // Only a request field has an input to choose.
-        $date = $from === self::FROM_REQUEST_FIELD && ($set['input_type'] ?? null) === self::DATE_INPUT;
+        $input = $from === self::FROM_REQUEST_FIELD && ($set['input_type'] ?? null) === self::DATE_INPUT ? self::DATE_INPUT : null;
 
-        return new self($name, $from === self::CASCADE_STEP_SOURCE ? self::FROM_STEP : $from, $source, $date);
+        return new self($name, $from === self::CASCADE_STEP_SOURCE ? self::FROM_STEP : $from, $source, $input);
     }
 
     /**

@@ -125,7 +125,7 @@ final readonly class TaggedUrlComposer
     {
         $fields = [];
         foreach ($this->parameters as $parameter) {
-            if ($parameter->date && ! TaggedUrlParameter::isReserved($parameter->source)) {
+            if ($parameter->input === TaggedUrlParameter::DATE_INPUT && ! TaggedUrlParameter::isReserved($parameter->source)) {
                 $fields[$parameter->source] ??= $parameter->name;
             }
         }
