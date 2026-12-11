@@ -89,6 +89,7 @@ Each **Custom parameter** set is one parameter. It can be added, renamed, moved,
 | `name` | The name in the URL: letters, numbers and underscores. A set with any other name is ignored. |
 | `source_type` | Where the value comes from: a request field, a lookup list, a fixed value, or a cascade step. A set with none counts as a lookup list. |
 | `request_field`, `list`, `fixed_value`, `cascade_step` | The source that matches the type. A set with no source for its type is ignored. |
+| `input_type` | Shown for a request field: **Text** (the default) or **Date**. With **Date** the request form shows a date picker, the URL carries the day as `YYYY-MM-DD`, and anything else is refused. A handle that any set asks for as a date is a date for every set that reads it. |
 
 A set whose source is a cascade step carries the option chosen at that step, so `utm_placement` reads the `placement` step. The requester is asked for the step, and the parameter is left off a URL when the step has no answer.
 

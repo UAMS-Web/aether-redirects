@@ -226,3 +226,27 @@ describe('a vanity request (UAMS-Web/aether-redirects#125)', () => {
         expect(wrapper.find('[data-step="source"]').text()).toContain('Pick a listed option.');
     });
 });
+
+describe('a date request field (UAMS-Web/aether-redirects#243)', () => {
+    const dated = { ...cascade, fields: ['utm_campaign', 'launch'], date_fields: ['launch'] };
+
+    it('shows a date picker and sends the day as YYYY-MM-DD', async () => {
+        const { wrapper, post } = await mountPage(dated);
+
+        expect(wrapper.find('#mr-launch').attributes('type')).toBe('date');
+        expect(wrapper.find('#mr-utm_campaign').attributes('type')).toBe('text');
+
+        await fill(wrapper, '#mr-destination', 'https://www.uams.edu/clinics/flu');
+        await fill(wrapper, '#mr-launch', '2026-03-01');
+        await wrapper.find('form').trigger('submit');
+        await flushPromises();
+
+        expect(post.mock.calls[0][1].launch).toBe('2026-03-01');
+    });
+
+    it('shows a text box when the endpoint names no date field', async () => {
+        const { wrapper } = await mountPage(cascade);
+
+        expect(wrapper.find('#mr-utm_campaign').attributes('type')).toBe('text');
+    });
+});

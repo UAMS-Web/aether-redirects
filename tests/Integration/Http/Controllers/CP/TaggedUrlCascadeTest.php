@@ -207,13 +207,13 @@ it('ignores a query value that is empty or not text', function (): void {
 it('answers an empty cascade when the host has no lookup data', function (): void {
     $response = tcaGet()->assertOk();
 
-    expect($response->json())->toBe(['channel' => [], 'steps' => [], 'lists' => [], 'fields' => []]);
+    expect($response->json())->toBe(['channel' => [], 'steps' => [], 'lists' => [], 'fields' => [], 'date_fields' => []]);
 });
 
 it('answers an empty cascade when the host names no channel list or parameters', function (): void {
     tcaExample([TaggedUrlLookup::CHANNEL_LIST_FIELD => [], 'parameters' => []]);
 
-    expect(tcaGet()->assertOk()->json())->toBe(['channel' => [], 'steps' => [], 'lists' => [], 'fields' => []]);
+    expect(tcaGet()->assertOk()->json())->toBe(['channel' => [], 'steps' => [], 'lists' => [], 'fields' => [], 'date_fields' => []]);
 });
 
 it('is open to each permission that may request a tagged URL and to nobody else', function (array $permissions, int $status): void {
@@ -231,3 +231,14 @@ it('is open to each permission that may request a tagged URL and to nobody else'
     'approve only' => [[MarketingRedirectController::APPROVE_PERMISSION], 403],
     'none' => [[], 403],
 ]);
+
+it('names the request fields filled with a date', function (): void {
+    tcaExample(['parameters' => taggedSets(['utm_campaign'], [
+        ['name' => 'utm_date', 'source_type' => 'request_field', 'request_field' => 'launch', 'input_type' => 'date'],
+    ])]);
+
+    $response = tcaGet()->assertOk();
+
+    expect($response->json('fields'))->toBe(['utm_campaign', 'launch'])
+        ->and($response->json('date_fields'))->toBe(['launch']);
+});

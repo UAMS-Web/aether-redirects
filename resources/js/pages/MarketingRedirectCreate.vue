@@ -38,7 +38,8 @@ import { Header, Panel, Button } from '@statamic/cms/ui';
  * narrows the source, each further choice narrows the next step, and a step with no list of
  * its own offers the generic one. The options come from the cascade endpoint, fetched again on
  * every choice, and a choice the new options no longer offer is cleared. A site with no lookup
- * data gets the three plain fields it always had.
+ * data gets the three plain fields it always had. A request field the endpoint names as a date
+ * field gets a date picker, whose value is `YYYY-MM-DD` (UAMS-Web/aether-redirects#243).
  */
 const props = defineProps({
     // CP endpoint that validates + persists the redirect
@@ -164,8 +165,9 @@ function taggedChoices() {
 
 const form = ref(blankForm());
 
-// What the cascade endpoint last offered: the channels, a step's options, a list's options, and the request fields.
-const cascade = ref({ channel: [], steps: [], lists: [], fields: [] });
+// What the cascade endpoint last offered: the channels, a step's options, a list's options, the request
+// fields, and which of them are filled with a date.
+const cascade = ref({ channel: [], steps: [], lists: [], fields: [], dateFields: [] });
 const cascadeLoaded = ref(false);
 
 // Whether the site has anything to choose from, so the plain fields are not needed.
@@ -217,7 +219,7 @@ async function loadCascade() {
             return;
         }
 
-        cascade.value = { channel: data.channel || [], steps: data.steps || [], lists: data.lists || [], fields: data.fields || [] };
+        cascade.value = { channel: data.channel || [], steps: data.steps || [], lists: data.lists || [], fields: data.fields || [], dateFields: data.date_fields || [] };
         cascadeLoaded.value = true;
 
         const custom = {};
@@ -511,7 +513,7 @@ async function submit() {
 
                     <div v-for="field in requestFields" :key="field">
                         <label class="mb-1 block text-sm font-medium" :for="`mr-${field}`"><code>{{ field }}</code></label>
-                        <input v-if="hasCascade" :id="`mr-${field}`" v-model="form.fields[field]" type="text" :class="inputClass" autocomplete="off" />
+                        <input v-if="hasCascade" :id="`mr-${field}`" v-model="form.fields[field]" :type="cascade.dateFields.includes(field) ? 'date' : 'text'" :class="inputClass" autocomplete="off" />
                         <input v-else :id="`mr-${field}`" v-model="form[field]" type="text" :class="inputClass" autocomplete="off" />
                         <p v-if="errorFor(field)" class="mt-1 text-xs text-red-600" v-text="errorFor(field)" />
                     </div>
