@@ -190,7 +190,7 @@ final readonly class TaggedUrlParameter
             self::FROM_REQUEST_FIELD => $set['request_field'] ?? null,
             self::FROM_LIST => self::firstId($set['list'] ?? null),
             self::FROM_FIXED_VALUE => $set['fixed_value'] ?? null,
-            self::CASCADE_STEP_SOURCE => \in_array($set['cascade_step'] ?? null, TaggedUrlLookup::steps(), true) ? $set['cascade_step'] : null,
+            self::CASCADE_STEP_SOURCE => array_find(TaggedUrlLookup::steps(), static fn (string $step): bool => $step === ($set['cascade_step'] ?? null)),
             default => null,
         };
 

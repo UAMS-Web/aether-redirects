@@ -37,6 +37,7 @@ it('passes a value that is not a list of sets', function (mixed $value): void {
     'sets that are text' => [['utm_source', 'utm_source']],
     'types that are not text' => [[['type' => 5], ['type' => 5]]],
     'unknown types' => [[['type' => 'other'], ['type' => 'other']]],
+    'a custom name that is also an unknown type' => [[['type' => 'other'], ['type' => 'custom', 'name' => 'other']]],
     'custom sets with no usable name' => [[['type' => 'custom'], ['type' => 'custom', 'name' => ''], ['type' => 'custom', 'name' => ''], ['type' => 'custom', 'name' => 5]]],
 ]);
 
