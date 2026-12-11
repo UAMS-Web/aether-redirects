@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__.'/../../../../Support/MarketingRedirectDomainHelpers.php';
+require_once __DIR__.'/../../../../Support/TaggedUrlSets.php';
 
 use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -50,7 +51,7 @@ beforeEach(function (): void {
     Assert::assertInstanceOf(StatamicCollection::class, $collection);
     $collection->save();
 
-    turParameters(['standard_parameters' => ['utm_campaign', 'utm_id', 'utm_marketing_tactic']]);
+    turParameters(['parameters' => taggedSets(['utm_campaign', 'utm_id', 'utm_marketing_tactic'])]);
 });
 
 /**
@@ -361,7 +362,7 @@ it('does not change an issued tagged URL when the parameters change later', func
     $id = turId(turSubmit(mrdCreator()));
     turReview(mrdApprover(), 'approve', $id)->assertOk();
 
-    turParameters(['standard_parameters' => []]);
+    turParameters(['parameters' => []]);
 
     expect(turField($id, TaggedUrlRequestStore::TAGGED_URL_FIELD))->toBe('https://www.uams.edu/flu?utm_campaign=flu-2026')
         ->and(app(TaggedUrlRequestStore::class)->find($id)[TaggedUrlRequestStore::TAGGED_URL_FIELD] ?? null)->toBe('https://www.uams.edu/flu?utm_campaign=flu-2026');

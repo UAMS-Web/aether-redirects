@@ -133,7 +133,7 @@ it('says why a choice or a value is refused', function (): void {
 it('compares ids as exact text, so a number that reads as another id is not that id', function (): void {
     tcEntry(TaggedUrlLookup::LISTS_COLLECTION, '10', ['title' => 'Ten']);
     tcEntry(TaggedUrlLookup::OPTIONS_COLLECTION, 'opt-ten', ['title' => 'Ten', 'value' => 'ten', 'list' => ['10']]);
-    tcParameters([...tcDefaultParameters(), 'custom_parameters' => [['name' => 'ten', 'enabled' => true, 'order' => 1, 'source_type' => 'list', 'list' => ['10']]]]);
+    tcParameters([...tcDefaultParameters(), 'parameters' => taggedSets(['utm_source', 'utm_medium', 'utm_campaign'], [['name' => 'ten', 'source_type' => 'list', 'list' => ['10']]])]);
 
     expect(tcvValidate(['lists' => ['10' => 'opt-ten']])->lists)->toBe([10 => 'opt-ten'])
         ->and(array_keys(tcvErrors(['lists' => ['1e1' => 'opt-ten']])))->toBe(['lists.1e1']);

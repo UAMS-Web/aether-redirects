@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__.'/../../../../Support/MarketingRedirectDomainHelpers.php';
+require_once __DIR__.'/../../../../Support/TaggedUrlSets.php';
 
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Testing\TestResponse;
@@ -90,11 +91,10 @@ function tcaExample(array $parameters = []): void
     $variables->data([
         TaggedUrlLookup::CHANNEL_LIST_FIELD => ['channels'],
         'fallback_medium' => ['generic-media'],
-        'standard_parameters' => ['utm_source', 'utm_medium', 'utm_campaign'],
-        'custom_parameters' => [
-            ['name' => 'org_unit', 'enabled' => true, 'order' => 1, 'source_type' => 'list', 'list' => ['org-units']],
-            ['name' => 'vanity', 'enabled' => true, 'order' => 2, 'source_type' => 'request_field', 'request_field' => 'vanity_path'],
-        ],
+        'parameters' => taggedSets(['utm_source', 'utm_medium', 'utm_campaign'], [
+            ['name' => 'org_unit', 'source_type' => 'list', 'list' => ['org-units']],
+            ['name' => 'vanity', 'source_type' => 'request_field', 'request_field' => 'vanity_path'],
+        ]),
         ...$parameters,
     ]);
     $variables->save();
@@ -173,7 +173,7 @@ it('offers each step the list the earlier choices name, the deepest choice first
 });
 
 it('leaves out a step no enabled parameter reads', function (): void {
-    tcaExample(['standard_parameters' => ['utm_medium', 'utm_campaign']]);
+    tcaExample(['parameters' => taggedSets(['utm_medium', 'utm_campaign'])]);
 
     expect(array_column(tcaPart(tcaGet(['channel' => 'ch-social'])->assertOk(), 'steps'), 'step'))->toBe(['medium']);
 });
@@ -211,7 +211,7 @@ it('answers an empty cascade when the host has no lookup data', function (): voi
 });
 
 it('answers an empty cascade when the host names no channel list or parameters', function (): void {
-    tcaExample([TaggedUrlLookup::CHANNEL_LIST_FIELD => [], 'standard_parameters' => [], 'custom_parameters' => []]);
+    tcaExample([TaggedUrlLookup::CHANNEL_LIST_FIELD => [], 'parameters' => []]);
 
     expect(tcaGet()->assertOk()->json())->toBe(['channel' => [], 'steps' => [], 'lists' => [], 'fields' => []]);
 });

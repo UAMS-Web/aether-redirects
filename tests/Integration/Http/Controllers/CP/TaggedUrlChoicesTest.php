@@ -193,10 +193,9 @@ it('refuses a request field that is too long or not text', function (array $over
 
 it('stores a request field named like a workflow field inside its own map', function (): void {
     tcParameters([
-        'standard_parameters' => [],
-        'custom_parameters' => [
-            ['name' => 'state', 'enabled' => true, 'order' => 1, 'source_type' => 'request_field', 'request_field' => 'status'],
-        ],
+        'parameters' => taggedSets([], [
+            ['name' => 'state', 'source_type' => 'request_field', 'request_field' => 'status'],
+        ]),
     ]);
 
     $id = tcId(tcSubmit(mrdCreator(), ['status' => 'approved', 'utm_campaign' => null]));
@@ -227,7 +226,7 @@ it('leaves an issued URL as it was when a list or a parameter changes later', fu
     tcEntry(TaggedUrlLookup::OPTIONS_COLLECTION, 'src-facebook', ['title' => 'Meta', 'value' => 'meta', 'list' => ['social-sources'], 'medium' => ['generic-media']]);
     tcEntry(TaggedUrlLookup::OPTIONS_COLLECTION, 'med-feed', ['title' => 'Feed', 'value' => 'feed', 'list' => ['facebook-media'], 'active' => false]);
     tcEntry(TaggedUrlLookup::OPTIONS_COLLECTION, 'aud-staff', ['title' => 'Staff', 'value' => 'Everyone', 'list' => ['audiences']]);
-    tcParameters(['standard_parameters' => ['utm_campaign'], 'custom_parameters' => []]);
+    tcParameters(['parameters' => taggedSets(['utm_campaign'])]);
 
     $store = app(TaggedUrlRequestStore::class);
     $row = $store->find($id);
@@ -250,7 +249,7 @@ it('composes from the choices as they stand when the request is approved, not as
 });
 
 it('approves a request saved before the choices were stored to the same URL', function (): void {
-    tcParameters(['standard_parameters' => ['utm_id', 'utm_campaign', 'utm_marketing_tactic']]);
+    tcParameters(['parameters' => taggedSets(['utm_id', 'utm_campaign', 'utm_marketing_tactic'])]);
 
     // The shape the store wrote before: the three fixed fields on the entry itself
     $entry = Entry::make();

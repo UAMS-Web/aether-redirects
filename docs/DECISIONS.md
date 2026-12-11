@@ -112,6 +112,8 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 
 **Rejected.** A "value comes from" mapping per standard parameter on the global: more fields for a mapping no site needs to change. Treating the channel as a request field whose options are one named list: the source step would then be the only step without a pointer and a fallback.
 
+**Superseded in part** by the 2026-12-11 entry for `#242`: one ordered `parameters` list replaces the checkboxes, the fixed order and the custom parameters' `order`, and `utm_campaign` can take a lookup list.
+
 **Companion.** `UAMS-Web/aether-redirects#26`, `UAMS-Web/aether-redirects#45`.
 
 ## 2026-11-13: A tagged-only request is an entry of its own collection, and approval composes and keeps its URL (#18)
@@ -205,3 +207,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Ranking a list parameter's choice above the channel or a step choice: a deeper cascade choice is the more specific one. Ranking by parameter name: parameters have no fixed names.
 
 **Companion.** `UAMS-Web/aether-redirects#236`, `UAMS-Web/uams-statamic#587`.
+
+## 2026-12-11: One ordered `parameters` list holds the standard and custom parameters (#242)
+
+**Decision.** The `tagged_url_parameters` global holds one `parameters` Replicator, and a URL carries its sets in their order. Nine set types are the standard parameters, whose name and source stay fixed in code; only `utm_campaign` has a source choice, a typed request field (the default) or a lookup list. A `custom` set names itself and takes a request field, a lookup list, a fixed value or the answer of one cascade step, and a step named that way is asked. Saving is refused for a second set of one standard type, or for a custom name that another set writes; a set that is switched off counts.
+
+**Why.** Specified in `UAMS-Web/aether-redirects#242`, following `UAMS-Web/uams-statamic#1945`: a URL's parameters need an order that mixes standard and custom ones, the campaign needs to come from a list that steers the Term and Content lists, and `utm_specs` and `utm_placement` need to read a cascade step. Nothing is in production, so there is no data to migrate.
+
+**Rejected.** Reading a cascade step only when a standard parameter already asks it: no standard parameter reads `specifications` or `placement`, so those custom parameters could never take a value. A source choice on every standard set: no site needs it.
+
+**Companion.** `UAMS-Web/aether-redirects#242`, `UAMS-Web/uams-statamic#1945`.

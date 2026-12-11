@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+require_once __DIR__.'/../../Support/TaggedUrlSets.php';
+
 use Illuminate\Support\Facades\File;
+use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Assert;
 use Statamic\Entries\Collection as StatamicCollection;
 use Statamic\Facades\Blink;
@@ -13,9 +16,11 @@ use Statamic\Facades\GlobalSet;
 use Statamic\Fields\Blueprint as StatamicBlueprint;
 use Statamic\Fields\Field;
 use Statamic\Fields\Fields;
+use Statamic\Fields\Validator as FieldsValidator;
 use Statamic\Globals\GlobalSet as StatamicGlobalSet;
 use Statamic\Globals\Variables;
 use UAMSWeb\Aether\Redirects\Support\TaggedUrlLookup;
+use UAMSWeb\Aether\Redirects\Support\TaggedUrlParameter;
 use UAMSWeb\Aether\Redirects\Tests\Support\IsolatesStache;
 
 // Stache-isolated: each test points the blueprint directory at its own and saves collections.
@@ -110,41 +115,53 @@ function lookupFieldHandles(StatamicBlueprint $blueprint): array
 }
 
 /**
- * The keys of a field's `options` setting.
+ * The parameter list's sets, by handle, each with its fields' configs by handle.
  *
- * @param  Field  $field  The field.
- * @return list<string> The keys.
+ * @return array<string, array<string, array<string, mixed>>> The sets.
  */
-function lookupOptionKeys(Field $field): array
+function lookupParameterSets(): array
 {
-    $options = $field->get('options');
-    Assert::assertIsArray($options);
+    $groups = lookupField(lookupParametersBlueprint(), 'parameters')->get('sets');
+    Assert::assertIsArray($groups);
+    Assert::assertIsArray($groups['parameters']);
+    $sets = $groups['parameters']['sets'];
+    Assert::assertIsArray($sets);
 
-    return array_map(strval(...), array_keys($options));
+    $found = [];
+
+    foreach ($sets as $handle => $set) {
+        Assert::assertIsArray($set);
+        Assert::assertIsArray($set['fields']);
+
+        /** @var array<string, array<string, mixed>> $fields */
+        $fields = array_column($set['fields'], 'field', 'handle');
+        $found[(string) $handle] = $fields;
+    }
+
+    return $found;
 }
 
 /**
- * The config of each field in the custom parameters grid, by handle.
+ * Validate a `parameters` value against the served blueprint, as saving the global does.
  *
- * @return array<string, array<string, mixed>> The configs.
+ * @param  list<array<string, mixed>>  $sets  The sets.
+ * @return array<mixed> The error messages, by field.
  */
-function lookupCustomParameterFields(): array
+function lookupParameterErrors(array $sets): array
 {
-    $rows = lookupField(lookupParametersBlueprint(), 'custom_parameters')->get('fields');
-    Assert::assertIsArray($rows);
+    $fields = lookupParametersBlueprint()->fields()->addValues(['parameters' => $sets]);
+    Assert::assertInstanceOf(Fields::class, $fields);
 
-    $fields = [];
+    $validator = $fields->validator();
+    Assert::assertInstanceOf(FieldsValidator::class, $validator);
 
-    foreach ($rows as $row) {
-        Assert::assertIsArray($row);
-        Assert::assertIsString($row['handle']);
-
-        /** @var array<string, mixed> $config */
-        $config = $row['field'];
-        $fields[$row['handle']] = $config;
+    try {
+        $validator->validate();
+    } catch (ValidationException $validationException) {
+        return $validationException->errors();
     }
 
-    return $fields;
+    return [];
 }
 
 it("gives the lists collection's entry blueprint a title and member lists", function (): void {
@@ -200,46 +217,71 @@ it('gives an option one optional downstream list pointer for each cascade step',
 it("serves the parameters global set's blueprint from this package", function (): void {
     $blueprint = lookupParametersBlueprint();
 
-    expect($blueprint->hasField('standard_parameters'))->toBeTrue()
-        ->and($blueprint->hasField('custom_parameters'))->toBeTrue();
+    expect($blueprint->hasField('parameters'))->toBeTrue()
+        ->and($blueprint->hasField('standard_parameters'))->toBeFalse()
+        ->and($blueprint->hasField('custom_parameters'))->toBeFalse();
 });
 
-it('offers the Google Analytics standard parameters as checkboxes', function (): void {
-    $standard = lookupField(lookupParametersBlueprint(), 'standard_parameters');
-
-    expect($standard->type())->toBe('checkboxes')
-        ->and(lookupOptionKeys($standard))->toBe([
-            'utm_id',
-            'utm_source',
-            'utm_medium',
-            'utm_campaign',
-            'utm_source_platform',
-            'utm_term',
-            'utm_content',
-            'utm_creative_format',
-            'utm_marketing_tactic',
-        ]);
+it('offers one list of sets: each standard parameter and the custom one', function (): void {
+    expect(lookupField(lookupParametersBlueprint(), 'parameters')->type())->toBe('replicator')
+        ->and(array_keys(lookupParameterSets()))->toBe([...array_keys(TaggedUrlParameter::standard()), 'custom']);
 });
 
-it("offers a grid for custom parameters: each one's name, value source, order and state", function (): void {
-    $fields = lookupCustomParameterFields();
-    $sources = $fields['source_type']['options'] ?? null;
+it('gives no standard set a field of its own except the campaign', function (): void {
+    $sets = lookupParameterSets();
+
+    expect(array_keys(array_filter($sets)))->toBe(['utm_campaign', 'custom'])
+        ->and(array_keys($sets['utm_campaign']))->toBe(['source_type', 'list'])
+        ->and($sets['utm_campaign']['source_type']['default'])->toBe('request_field')
+        ->and($sets['utm_campaign']['source_type']['options'])->toBe(['request_field' => 'A typed request field', 'list' => 'A lookup list'])
+        ->and($sets['utm_campaign']['list']['if'])->toBe(['source_type' => 'equals list']);
+});
+
+it('offers a custom set its name and each source, showing only the matching value field', function (): void {
+    $fields = lookupParameterSets()['custom'];
+    $sources = $fields['source_type']['options'];
+    $steps = $fields['cascade_step']['options'];
     Assert::assertIsArray($sources);
+    Assert::assertIsArray($steps);
 
-    expect(lookupField(lookupParametersBlueprint(), 'custom_parameters')->type())->toBe('grid')
-        ->and(array_keys($fields))->toBe(['enabled', 'name', 'order', 'source_type', 'request_field', 'list', 'fixed_value'])
-        ->and(array_keys($sources))->toBe(['request_field', 'list', 'fixed_value'])
-        ->and($fields['enabled']['default'])->toBeTrue()
+    expect(array_keys($fields))->toBe(['name', 'source_type', 'request_field', 'list', 'fixed_value', 'cascade_step'])
+        ->and(array_keys($sources))->toBe(['request_field', 'list', 'fixed_value', 'cascade_step'])
         ->and($fields['name']['validate'])->toContain('required')
-        ->and($fields['list']['collections'])->toBe([TaggedUrlLookup::LISTS_COLLECTION]);
+        ->and($fields['list']['collections'])->toBe([TaggedUrlLookup::LISTS_COLLECTION])
+        ->and(array_keys($steps))->toBe(TaggedUrlLookup::steps());
+
+    foreach (['request_field', 'list', 'fixed_value', 'cascade_step'] as $source) {
+        expect($fields[$source]['if'])->toBe(['source_type' => 'equals '.$source]);
+    }
 });
 
-it('shows only the value field that matches the chosen source', function (string $field, string $source): void {
-    expect(lookupCustomParameterFields()[$field]['if'] ?? null)->toBe(['source_type' => 'equals '.$source]);
+it('accepts a list of distinct parameters', function (): void {
+    expect(lookupParameterErrors(taggedSets(['utm_source', 'utm_medium'], [
+        ['name' => 'org_unit', 'source_type' => 'fixed_value', 'fixed_value' => 'x'],
+        ['name' => 'utm_campaign', 'source_type' => 'fixed_value', 'fixed_value' => 'x'],
+    ])))->toBe([]);
+});
+
+it('refuses a second set of one standard parameter, naming it', function (): void {
+    expect(lookupParameterErrors(taggedSets(['utm_source', 'utm_medium', 'utm_source'])))
+        ->toBe(['parameters' => ['The utm_source parameter is in the list more than once.']]);
+});
+
+it('refuses a custom name another set already writes', function (array $sets, string $name): void {
+    /** @var list<array<string, mixed>> $sets */
+    expect(lookupParameterErrors($sets))
+        ->toBe(['parameters' => ["The parameter name {$name} is used more than once."]]);
 })->with([
-    'a request field' => ['request_field', 'request_field'],
-    'a list' => ['list', 'list'],
-    'a fixed value' => ['fixed_value', 'fixed_value'],
+    'a standard name' => [taggedSets(['utm_campaign'], [['name' => 'utm_campaign', 'source_type' => 'fixed_value', 'fixed_value' => 'x']]), 'utm_campaign'],
+    'another custom name' => [taggedSets([], [['name' => 'job', 'source_type' => 'fixed_value', 'fixed_value' => 'x'], ['name' => 'job', 'source_type' => 'fixed_value', 'fixed_value' => 'y']]), 'job'],
+]);
+
+it('requires the list or the step a source choice needs', function (array $set, string $field): void {
+    /** @var array<string, mixed> $set */
+    expect(array_keys(lookupParameterErrors([$set])))->toBe(['parameters.0.'.$field]);
+})->with([
+    'a campaign list' => [['type' => 'utm_campaign', 'enabled' => true, 'source_type' => 'list'], 'list'],
+    'a cascade step' => [['type' => 'custom', 'enabled' => true, 'name' => 'job', 'source_type' => 'cascade_step'], 'cascade_step'],
 ]);
 
 it('lets the generic fallback list of each cascade step be chosen', function (string $step): void {
@@ -284,7 +326,7 @@ it("uses the host's own parameters blueprint when it has one", function (): void
     $blueprint = lookupParametersBlueprint();
 
     expect($blueprint->hasField('host_field'))->toBeTrue()
-        ->and($blueprint->hasField('standard_parameters'))->toBeFalse();
+        ->and($blueprint->hasField('parameters'))->toBeFalse();
 });
 
 it("serves each lookup collection exactly one entry blueprint, from this package's directory", function (string $handle, string $blueprint): void {
