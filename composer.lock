@@ -9681,24 +9681,101 @@
             "time": "2026-12-03T17:33:07+00:00"
         },
         {
-            "name": "uams-web/aether-shared",
-            "version": "v0.6.0",
+            "name": "uams-web/aether-geography",
+            "version": "v0.1.3",
             "source": {
                 "type": "git",
-                "url": "https://github.com/UAMS-Web/aether-shared.git",
-                "reference": "9323ac701970bc8cc9da73e712bca8c0971deed6"
+                "url": "https://github.com/UAMS-Web/aether-geography.git",
+                "reference": "ee60359dfc1fd38309408219730fe1de0ad084b6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/aether-shared/zipball/9323ac701970bc8cc9da73e712bca8c0971deed6",
-                "reference": "9323ac701970bc8cc9da73e712bca8c0971deed6",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-geography/zipball/ee60359dfc1fd38309408219730fe1de0ad084b6",
+                "reference": "ee60359dfc1fd38309408219730fe1de0ad084b6",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.4",
+                "statamic/cms": "^6.35"
+            },
+            "require-dev": {
+                "cweagans/composer-patches": "^2.0",
+                "driftingly/rector-laravel": "^2.6",
+                "larastan/larastan": "^3.13",
+                "laravel/pint": "^1.32",
+                "orchestra/pest-plugin-testbench": "^5.1",
+                "orchestra/testbench": "^11.3",
+                "pestphp/pest": "^5.3",
+                "pestphp/pest-plugin-phpstan": "^5.2",
+                "rector/rector": "^2.7",
+                "uams-web/patches-orchestra-testbench-core": "^1.3.0",
+                "uams-web/patches-pest-plugin-mutate": "^1.4.0",
+                "uams-web/patches-statamic-cms": "1.4"
+            },
+            "type": "statamic-addon",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "UAMSWeb\\Aether\\Geography\\ServiceProvider"
+                    ]
+                },
+                "statamic": {
+                    "name": "Aether Geography",
+                    "description": "Statamic add-on for the Aether ecosystem: serves the geographic_locations collection's blueprint and the uamsweb_creativework_location fieldset, so hosts share one definition of a location."
+                },
+                "composer-exit-on-patch-failure": true
+            },
+            "autoload": {
+                "psr-4": {
+                    "UAMSWeb\\Aether\\Geography\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "UAMS Web Services"
+                },
+                {
+                    "name": "Josh Daugherty",
+                    "role": "Web Developer"
+                }
+            ],
+            "description": "Statamic add-on for the Aether ecosystem: serves the geographic_locations collection's blueprint and the uamsweb_creativework_location fieldset, so hosts share one definition of a location.",
+            "homepage": "https://github.com/UAMS-Web/aether-geography",
+            "keywords": [
+                "statamic",
+                "statamic-addon"
+            ],
+            "support": {
+                "issues": "https://github.com/UAMS-Web/aether-geography/issues",
+                "source": "https://github.com/UAMS-Web/aether-geography"
+            },
+            "time": "2026-12-07T16:30:04+00:00",
+            "published-time": "2026-12-07T16:36:35+00:00"
+        },
+        {
+            "name": "uams-web/aether-shared",
+            "version": "v0.13.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/UAMS-Web/aether-shared.git",
+                "reference": "2d5684cd0f1a22bbd66a4967646e08b319c66c4e"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-shared/zipball/2d5684cd0f1a22bbd66a4967646e08b319c66c4e",
+                "reference": "2d5684cd0f1a22bbd66a4967646e08b319c66c4e",
                 "shasum": ""
             },
             "require": {
                 "php": "^8.4",
                 "statamic/cms": "^6.35",
                 "uams-web/aether-enums": ">=0.1 <1.0",
-                "uams-web/aether-fieldtypes": ">=0.3 <1.0"
+                "uams-web/aether-fieldtypes": ">=0.3 <1.0",
+                "uams-web/aether-geography": ">=0.1 <1.0"
             },
             "require-dev": {
                 "cweagans/composer-patches": "^2.0",
@@ -9732,6 +9809,9 @@
                 }
             },
             "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
             "authors": [
                 {
                     "name": "UAMS Web Services"
@@ -9751,7 +9831,8 @@
                 "issues": "https://github.com/UAMS-Web/aether-shared/issues",
                 "source": "https://github.com/UAMS-Web/aether-shared"
             },
-            "time": "2026-12-05T17:27:35+00:00"
+            "time": "2026-12-12T17:49:15+00:00",
+            "published-time": "2026-12-12T17:51:49+00:00"
         },
         {
             "name": "ueberdosis/tiptap-php",
@@ -14988,5 +15069,5 @@
     "platform-overrides": {
         "php": "8.4.27"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
