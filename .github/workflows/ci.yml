@@ -66,6 +66,9 @@ jobs:
       mutate-paths: src
       # The changed-file mutation run for a large change outlasts the 45-minute default (UAMS-Web/aether-redirects#125).
       mutate-timeout-minutes: 240
+      # A scheduled or dispatched run mutates every file, which outlasts one job's step limit
+      # (UAMS-Web/aether-redirects#262). A pull request or a push mutates its changed files in one job.
+      mutate-shards: 4
       # The changed-tests report: a pull request's changed test files run against the base branch's
       # source, one report line per file. It reports and never gates. `tests/Unit` and `tests/Integration`
       # run without a host application. `tests/Support` and `tests/Fixtures` hold no test file and are
