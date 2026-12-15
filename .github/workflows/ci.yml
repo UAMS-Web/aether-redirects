@@ -76,7 +76,7 @@ jobs:
       # The built Control Panel files are committed, because a Composer install does not run npm. The
       # chain builds them again and fails when the result differs from what is committed.
       vite-build: true
-      vite-build-command: npm run build && git add --intent-to-add resources/dist && git diff --exit-code --stat -- resources/dist
+      vite-build-command: npm run build && git add --intent-to-add resources/dist && git diff HEAD --exit-code --stat -- resources/dist
       # Node 22 bundles npm 10.9.x, below the `engines.npm` floor that `.npmrc`'s engine-strict enforces.
       npm-version: ^11.10.0
 
