@@ -61,7 +61,7 @@ permissions:
 jobs:
   # The shared chain.
   checks:
-    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.29.1
+    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.30.0
     with:
       mutate-paths: src
       # The changed-file mutation run for a large change outlasts the 45-minute default (UAMS-Web/aether-redirects#125).
