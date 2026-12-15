@@ -23,6 +23,14 @@ describe('MarketingRedirectIndex', () => {
         ]);
     });
 
+    it('lists every screen in one panel, with its title and description', () => {
+        const panels = mountPage({ screens }).findAll('[data-stub="CardPanel"]');
+
+        expect(panels).toHaveLength(1);
+        expect(panels[0].findAll('a')).toHaveLength(2);
+        expect(panels[0].text()).toContain('Approve or reject.');
+    });
+
     it('names the icon of each card', () => {
         const wrapper = mountPage({ screens });
         const icons = wrapper.findAll('[data-stub="Icon"]').map((icon) => JSON.parse(icon.attributes('data-props')).name);

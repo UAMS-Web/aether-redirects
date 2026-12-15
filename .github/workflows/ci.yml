@@ -163,8 +163,11 @@ jobs:
   # The lowest bound is derived from the constraint in `composer.json`, never written here, so
   # raising the floor (when code starts to need a newer `statamic/cms` API) moves this leg with it.
   # Check names carry no version number for the same reason: the ruleset's list stays stable.
-  # Only the `statamic/cms` dependency closure is lowered; the dev tooling stays locked. The
-  # update rewrites `composer.lock` in the runner only.
+  # Only the `statamic/cms` dependency closure is lowered, with `uams-web/patches-statamic-cms`,
+  # each release of which pins one exact `statamic/cms` release: lowered together, a later pin in
+  # the lock does not hold the leg above the floor. The rest of the dev tooling stays locked. The
+  # update rewrites `composer.lock` in the runner only, and the leg fails when the release it
+  # resolves is not the floor.
   compatibility:
     name: Compatibility (${{ matrix.name }})
     runs-on: ubuntu-latest
@@ -187,10 +190,23 @@ jobs:
 
       - name: Lower statamic/cms and its dependencies to their lowest allowed versions
         if: matrix.lowest
-        run: composer update statamic/cms --prefer-lowest --with-all-dependencies --no-interaction --no-progress
+        run: composer update statamic/cms uams-web/patches-statamic-cms --prefer-lowest --with-all-dependencies --no-interaction --no-progress
 
       - name: Show the resolved statamic/cms
         run: composer show statamic/cms | grep -E '^(name|versions)'
+
+      - name: The lowest leg runs the declared floor
+        if: matrix.lowest
+        run: |
+          floor=$(jq -r '.require["statamic/cms"]' composer.json)
+          floor=${floor#^}
+          resolved=$(composer show statamic/cms --format=json | jq -r '.versions[0]')
+          resolved=${resolved#v}
+          echo "Floor $floor, resolved $resolved"
+          if [ "$resolved" != "$floor" ]; then
+            echo "::error::The lowest leg resolved statamic/cms $resolved, not the declared floor $floor"
+            exit 1
+          fi
 
       - run: composer stan
       - run: composer test
