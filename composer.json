@@ -111,15 +111,15 @@
         "test:tia": "pest --tia --locally",
         "test:serial": "pest --testsuite=Unit,Integration",
         "stan": "phpstan analyse --no-progress --memory-limit=2G",
-        "test:mutate-ignore": "@php scripts/check-mutate-ignore.php",
+        "test:mutate-ignore": "@php .claude/skills/pest-testing/scripts/check-mutate-ignore.php",
         "test:parallel-safe": "@php scripts/check-parallel-safe-tests.php",
         "test:bands": [
-            "@php scripts/check-skip-baseline.php --report=junit-parallel.xml --band=parallel",
-            "@php scripts/check-slowest-class.php --report=junit-parallel.xml --band=parallel"
+            "@php .claude/skills/pest-testing/scripts/check-skip-baseline.php --report=junit-parallel.xml --baseline=tests/skip-baseline.json --band=parallel",
+            "@php .claude/skills/pest-testing/scripts/check-slowest-class.php --report=junit-parallel.xml --band=parallel --share-ceiling=100 --ceiling=120"
         ],
         "test:scripts": [
-            "node scripts/check-no-emoji.mjs",
-            "node scripts/check-decision-log-order.mjs",
+            "node .claude/skills/writing-comments/scripts/check-no-emoji.mjs",
+            "node .claude/skills/decision-log/scripts/check-decision-log-order.mjs",
             "npm run test:scripts"
         ],
         "ci": [
