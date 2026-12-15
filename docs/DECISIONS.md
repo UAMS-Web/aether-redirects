@@ -217,3 +217,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Reading a cascade step only when a standard parameter already asks it: no standard parameter reads `specifications` or `placement`, so those custom parameters could never take a value. A source choice on every standard set: no site needs it.
 
 **Companion.** `UAMS-Web/aether-redirects#242`, `UAMS-Web/uams-statamic#1945`.
+
+## 2026-12-14: The `statamic/cms` floor is `^6.43.2` (#261)
+
+**Decision.** `composer.json` requires `statamic/cms` `^6.43.2`, as every repository of the organization does. The lowest-version job fails when it resolves anything but the floor.
+
+**Why.** `uams-web/patches-statamic-cms` pins one exact release, which had held the lowest-version job at that pin: no run tested the older releases that `^6.40` allowed.
+
+**Rejected.** Keeping `^6.40`: a floor no run installs is a promise nothing checks.
+
+**Companion.** `UAMS-Web/statamic-addon-template#197`.
