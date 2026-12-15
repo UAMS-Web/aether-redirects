@@ -58,7 +58,7 @@ Then request `/cp/addons` as a super user, in a browser or in process, and confi
 
 ## Testing the Control Panel pages
 
-`npm run test:scripts` runs Vitest in two projects (`vitest.config.js`): `scripts`, the guard scripts under `scripts/`, on node; and `pages`, the Control Panel pages, whose tests are under `tests/js/`, in jsdom. A page test mounts the real single-file component with `@vue/test-utils` and needs no host and no Control Panel. The setup follows the synced `testing-statamic-cp-components` skill: `jsdom` `^29.1.1` and `vue` `^3.5.43` are the versions it pins.
+`npm run test:scripts` runs Vitest (`vitest.config.js`): its one project, `pages`, is the Control Panel pages, whose tests are under `tests/js/`, in jsdom. A page test mounts the real single-file component with `@vue/test-utils` and needs no host and no Control Panel. The setup follows the synced `testing-statamic-cp-components` skill: `jsdom` `^29.1.1` and `vue` `^3.5.43` are the versions it pins.
 
 - `resources/js/testing/statamic-stubs-plugin.js` replaces `@statamic/cms` and `@statamic/cms/ui` with modules generated from the names the sources under `resources/js` import, and `resources/js/testing/statamic-harness.js` holds the stand-ins. An import with no stand-in fails the suite and names it: add one with `stubUi()` in the harness's list. Both files are copies of the skill's templates; `Header` and `Panel` are this add-on's additions to the harness's UI list.
 - The plugin resolves those two entries only. The pages also import `Head` from `@statamic/cms/inertia`, which `vitest.config.js` aliases to `tests/js/stubs/inertia.js`.

@@ -45,7 +45,7 @@
         },
         // PHP-Parser node names, a package and a paratest message escape in the guard scripts.
         {
-            "filename": ["scripts/check-parallel-safe-tests.php", "scripts/check-slowest-class.php"],
+            "filename": ["scripts/check-parallel-safe-tests.php"],
             "words": ["encapsed", "mitydigital", "narrowings", "nparatest", "nullsafe", "sitemapamic", "vararg"]
         },
         // The short-code alphabet and its look-alike exclusions.

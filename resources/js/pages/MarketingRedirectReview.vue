@@ -1,7 +1,7 @@
 <script setup>
 import { computed, getCurrentInstance, ref } from 'vue';
 import { Head } from '@statamic/cms/inertia';
-import { Header, Panel, Button } from '@statamic/cms/ui';
+import { Header, Panel, Card, Button } from '@statamic/cms/ui';
 
 /**
  * Marketing-redirect review queue (UAMS-Web/uams-statamic-archive#1357).
@@ -39,6 +39,12 @@ const rowError = ref({});
 const flash = ref(null);
 
 const pendingCount = computed(() => rows.value.length);
+
+const subheading = computed(() => {
+    const awaiting = pendingCount.value === 1 ? __('redirect awaiting approval.') : __('redirects awaiting approval.');
+
+    return `${pendingCount.value} ${awaiting} ${__('A redirect does not serve until it is approved.')}`;
+});
 
 const inputClass =
     'w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm ' +
@@ -122,15 +128,9 @@ async function confirmReject(row) {
             v-text="flash"
         />
 
-        <Panel>
-            <div class="p-4">
-                <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">
-                    {{ pendingCount }}
-                    {{ pendingCount === 1 ? __('redirect awaiting approval.') : __('redirects awaiting approval.') }}
-                    {{ __('A redirect does not serve until it is approved.') }}
-                </p>
-
-                <p v-if="pendingCount === 0" class="rounded-md bg-gray-50 px-4 py-6 text-center text-sm text-gray-500 dark:bg-gray-900/40">
+        <Panel :heading="__('Pending requests')" :subheading="subheading">
+            <Card>
+                <p v-if="pendingCount === 0" class="py-2 text-center text-sm text-gray-500 dark:text-gray-400">
                     {{ __('Nothing to review right now.') }}
                 </p>
 
@@ -237,7 +237,7 @@ async function confirmReject(row) {
                         <p v-if="rowError[row.id]" class="mt-2 text-xs text-red-600" v-text="rowError[row.id]" />
                     </li>
                 </ul>
-            </div>
+            </Card>
         </Panel>
     </div>
 </template>

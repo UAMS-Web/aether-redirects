@@ -8,10 +8,10 @@ name: CI
 # round). The shared setup lives in `.github/actions/setup/action.yml`.
 #
 # - The pinned reference: `uses:` names a tag, never a branch, so a change to the shared chain
-#   reaches this repository only when the tag here moves. Dependabot does not move it.
-# - Inputs: `linux-only: true` keeps every job on `ubuntu-latest`, as this workflow ran before the
-#   call. Dropping it adds Windows and macOS legs to the jobs the chain classifies for all three
-#   platforms (`mutate-ignore`, `pest`); that is a separate decision from this file.
+#   reaches this repository only when the tag here moves. `.github/dependabot.yml` does not ignore
+#   this pin.
+# - Inputs: every job of the chain runs on `ubuntu-latest` alone, the chain's default; raising a job
+#   to Windows or macOS (`windows-jobs`, `all-platform-jobs`) is a separate decision from this file.
 #   `mutate-paths` is the path the `mutate` job selects changed PHP files from.
 # - The chain's checks report as `checks / <job name> (<operating system>)`.
 # - The chain's Pest job reads the `suite` band of `tests/skip-baseline.json`; `composer test:bands`
@@ -48,9 +48,11 @@ on:
   # Lets the workflow be run on demand against a branch.
   workflow_dispatch:
 
-# A new push to a pull request cancels that pull request's stale run.
+# A new push to a pull request cancels that pull request's stale run. Every other run gets a group
+# of its own, keyed on the commit: GitHub keeps one running and one pending run per group, so a
+# shared group would let a later push cancel an earlier push's pending run.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -59,19 +61,24 @@ permissions:
 jobs:
   # The shared chain.
   checks:
-    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.28.2
+    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.29.1
     with:
-      linux-only: true
       mutate-paths: src
       # The changed-file mutation run for a large change outlasts the 45-minute default (UAMS-Web/aether-redirects#125).
       mutate-timeout-minutes: 240
       # The changed-tests report: a pull request's changed test files run against the base branch's
-      # source, one report line per file. It reports and never gates. Only the tests in `tests/Unit` are compared:
-      # which other directories run without a host application is not measured; `tests/Support`
-      # holds no test file and is named so that a new helper is laid over the base with the tests that load it
-      # (UAMS-Web/aether-redirects#211).
-      changed-tests: true
-      changed-tests-paths: tests/Unit tests/Support
+      # source, one report line per file. It reports and never gates. `tests/Unit` and `tests/Integration`
+      # run without a host application. `tests/Support` and `tests/Fixtures` hold no test file and are
+      # named so that a new helper or fixture is laid over the base with the tests that load it
+      # (UAMS-Web/aether-redirects#211). `tests/TestCase.php` and `tests/Pest.php` are still read from
+      # the base: the script takes directories only (UAMS-Web/uams-claude-skills#1215).
+      changed-tests-paths: tests/Unit tests/Integration tests/Support tests/Fixtures
+      # The built Control Panel files are committed, because a Composer install does not run npm. The
+      # chain builds them again and fails when the result differs from what is committed.
+      vite-build: true
+      vite-build-command: npm run build && git add --intent-to-add resources/dist && git diff HEAD --exit-code --stat -- resources/dist
+      # Node 22 bundles npm 10.9.x, below the `engines.npm` floor that `.npmrc`'s engine-strict enforces.
+      npm-version: ^11.10.0
 
   # The chain checks the emoji sweep; it does not check the decision log.
   decision-log:
@@ -86,10 +93,10 @@ jobs:
           node-version: '22'
 
       # Fails, naming the two entries, when docs/DECISIONS.md is out of order.
-      - run: node scripts/check-decision-log-order.mjs
+      - run: node .claude/skills/decision-log/scripts/check-decision-log-order.mjs
 
   scripts:
-    name: Guard-script tests (vitest)
+    name: Control Panel page tests (vitest)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -130,35 +137,6 @@ jobs:
 
       - run: npm ci
       - run: npm run spell
-
-  built-assets:
-    name: Built assets (resources/dist matches source)
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-
-      - name: Pin npm to the engines floor
-        run: npm install -g npm@^11.10.0
-
-      - run: npm ci
-
-      # The built files are committed, because a Composer install does not run npm. A fresh
-      # build that differs from what is committed means the sources changed without a rebuild.
-      - run: npm run build
-      - name: Fail if the committed build is out of date
-        run: |
-          changes=$(git status --porcelain -- resources/dist)
-          if [ -n "$changes" ]; then
-            echo "$changes"
-            echo "::error::resources/dist differs from a fresh build. Run npm run build and commit the result."
-            exit 1
-          fi
 
   parallel-safe:
     name: Parallel-safe tests (no shared state)
@@ -224,7 +202,6 @@ jobs:
       - decision-log
       - scripts
       - spell
-      - built-assets
       - parallel-safe
       - compatibility
     if: always()
