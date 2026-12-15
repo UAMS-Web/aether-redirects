@@ -1,13 +1,13 @@
 <script setup>
 import { getCurrentInstance } from 'vue';
 import { Head } from '@statamic/cms/inertia';
-import { Header, Card, Icon, Heading, Description } from '@statamic/cms/ui';
+import { Header, CardPanel, Icon, Heading, Subheading } from '@statamic/cms/ui';
 
 /**
  * The Marketing Redirects landing page (UAMS-Web/aether-redirects#221).
  *
- * Lists a card for each screen the current user may open, as the Schema Templates page does. The
- * server decides which cards to send, so a card shows only to a user who may open its screen.
+ * Lists each screen the current user may open in one panel, laid out as Statamic's utilities index
+ * is. The server decides which screens to send, so a screen shows only to a user who may open it.
  */
 defineProps({
     // [{ title, description, url, icon }]
@@ -21,21 +21,24 @@ const __ = (key) => instance.__(key);
 <template>
     <Head :title="__('Marketing Redirects')" />
 
-    <div class="max-w-4xl mx-auto" data-max-width-wrapper>
+    <div class="max-w-page mx-auto" data-max-width-wrapper>
         <Header :title="__('Marketing Redirects')" icon="link" />
 
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <a v-for="screen in screens" :key="screen.url" :href="screen.url" class="block">
-                <Card class="h-full">
-                    <div class="flex items-start gap-3">
-                        <Icon :name="screen.icon" class="mt-1 size-5 shrink-0" />
-                        <div>
-                            <Heading :text="screen.title" />
-                            <Description :text="screen.description" />
-                        </div>
+        <CardPanel>
+            <div class="flex flex-wrap starting-style-transition-children">
+                <a
+                    v-for="screen in screens"
+                    :key="screen.url"
+                    :href="screen.url"
+                    class="group w-full items-start rounded-md border border-transparent px-2 py-3 lg:p-4 hover:bg-gray-100 dark:hover:bg-gray-800 md:flex lg:w-1/2"
+                >
+                    <Icon :name="screen.icon" class="size-6 text-gray-400 mt-1 mb-2 me-4" />
+                    <div class="flex-1 md:me-6">
+                        <Heading size="lg" :text="screen.title" />
+                        <Subheading>{{ screen.description }}</Subheading>
                     </div>
-                </Card>
-            </a>
-        </div>
+                </a>
+            </div>
+        </CardPanel>
     </div>
 </template>
