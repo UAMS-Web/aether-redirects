@@ -255,6 +255,31 @@ it('offers a custom set its name and each source, showing only the matching valu
     }
 });
 
+// A collapsed row's header lists the fields whose `replicator_preview` is on, so the name alone
+// identifies the row (UAMS-Web/aether-redirects#292)
+it('previews only the name in a collapsed custom set', function (): void {
+    $previews = array_map(
+        fn (array $field): mixed => $field['replicator_preview'] ?? null,
+        lookupParameterSets()['custom'],
+    );
+
+    expect($previews)->toBe([
+        'name' => true,
+        'source_type' => false,
+        'request_field' => false,
+        'input_type' => false,
+        'list' => false,
+        'fixed_value' => false,
+        'cascade_step' => false,
+    ]);
+});
+
+it("leaves the campaign set's previews at Statamic's default", function (): void {
+    foreach (lookupParameterSets()['utm_campaign'] as $field) {
+        expect($field)->not->toHaveKey('replicator_preview');
+    }
+});
+
 it('accepts a list of distinct parameters', function (): void {
     expect(lookupParameterErrors(taggedSets(['utm_source', 'utm_medium'], [
         ['name' => 'org_unit', 'source_type' => 'fixed_value', 'fixed_value' => 'x'],
