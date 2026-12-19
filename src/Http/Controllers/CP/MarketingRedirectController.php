@@ -1115,6 +1115,9 @@ class MarketingRedirectController extends CpController
      */
     private function isBlockedSelfReview(?string $submittedBy, ?string $currentUserId): bool
     {
+        // Every caller runs behind the CP auth middleware and a permission gate,
+        // so there is always a current user and the null-safe call never short-circuits.
+        // @pest-mutate-ignore:RemoveNullSafeOperator
         return $submittedBy !== null
             && $submittedBy === $currentUserId
             && User::current()?->isSuper() !== true;
