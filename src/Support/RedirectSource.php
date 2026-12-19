@@ -52,4 +52,19 @@ final class RedirectSource
         // Lowercase the canonical form; mb_strtolower handles any non-ASCII path.
         return mb_strtolower(self::normalize($raw));
     }
+
+    /**
+     * The stored source of a WordPress post id's ugly permalink, `/?p=<id>`
+     * (UAMS-Web/aether-redirects#308).
+     *
+     * `RedirectWordPressQueryPermalinks` looks a request's `?p=` or `?page_id=` up under
+     * this source, so anything that writes such a rule writes it in this form.
+     *
+     * @param  int  $postId  The WordPress post id
+     * @return string The source
+     */
+    public static function wordPressPermalink(int $postId): string
+    {
+        return '/?p='.$postId;
+    }
 }

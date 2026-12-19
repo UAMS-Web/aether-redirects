@@ -46,6 +46,18 @@ Applied to a request that is about to render a `404`:
 
 A rule with no target, or an entry target that is unpublished or has no URL, does nothing. On a redirect domain the same statuses apply with a bare, plain-text body, and a request no rule answers gets a bare `404`.
 
+## WordPress `?p=` and `?page_id=` links
+
+WordPress addressed a post as `/?p=123` or a page as `/?page_id=123`. The path of such a link is the site root, so it renders the home page rather than a `404`, and the add-on answers it before the page is served.
+
+A rule with the source `/?p=123` answers both `?p=123` and `?page_id=123`, on any path. A rule whose source is written with `page_id` is not looked up this way. The add-on registers this itself, so a site has nothing to add.
+
+- Only a read, such as a `GET` or `HEAD` request (not a `POST`), with a positive whole number as the id is looked up. Any other request passes through, as does one with no rule.
+- The rule must be on, inside its dates and approved.
+- The source must match exactly, and only the default site's rules are read.
+- `403`, `410` and `451` render the site's error page with the rule's message. `302`, `303`, `307` and `308` redirect with that status, and any other response redirects with `301`.
+- The destination is `target_url`. An entry target and `target_query_string` are not applied, and the request's query string is not forwarded.
+
 ## The `find_redirect_rule` tag
 
 ```antlers
