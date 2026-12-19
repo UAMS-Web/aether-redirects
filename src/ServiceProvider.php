@@ -183,7 +183,8 @@ class ServiceProvider extends AddonServiceProvider
 
             /** @var \Statamic\CP\Navigation\Nav $nav */
             $children = [];
-            $pending = 0;
+            // Stays null for a user with no review queue
+            $pending = null;
 
             // Show the creation utility to users who can request redirects or tagged URLs, or make short links
             if (array_any(MarketingRedirectController::REQUEST_PERMISSIONS, fn (string $permission): bool => $user->can($permission))) {
