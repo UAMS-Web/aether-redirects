@@ -243,3 +243,11 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Why.** A site with one approver, or one person testing the workflow, could not finish a request without a second account.
 
 **Rejected.** Keeping the no-self-approve rule of `UAMS-Web/uams-statamic-archive#1357` for super admins too.
+
+## 2026-12-19: The WordPress permalink redirects are served by this package (#308)
+
+**Decision.** `RedirectWordPressQueryPermalinks` moves here from the site, and `RedirectSource::wordPressPermalink()` defines the `/?p=<id>` source. It is put at the front of the `statamic.web` group, ahead of the static cache and of an access gate.
+
+**Why.** The links have to keep working after the migration add-on, whose generator wrote the source, is removed. This package already holds the rules it reads.
+
+**Rejected.** Registering it through `$middlewareGroups`, which appends it behind the static cache.

@@ -7,7 +7,9 @@ namespace UAMSWeb\Aether\Redirects;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Foundation\Exceptions\Handler;
+use Illuminate\Foundation\Http\Kernel as FoundationKernel;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Route;
 use Statamic\CP\Navigation\NavItem;
 use Statamic\Exceptions\NotFoundHttpException;
@@ -22,6 +24,7 @@ use Statamic\Providers\AddonServiceProvider;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException as SymfonyNotFoundHttpException;
 use UAMSWeb\Aether\Redirects\Http\Controllers\CP\MarketingRedirectController;
+use UAMSWeb\Aether\Redirects\Http\Middleware\RedirectWordPressQueryPermalinks;
 use UAMSWeb\Aether\Redirects\Http\Middleware\ServeRedirectDomainRequests;
 use UAMSWeb\Aether\Redirects\Services\MarketingRedirectStore;
 use UAMSWeb\Aether\Redirects\Services\NotFoundRedirectResolver;
@@ -82,7 +85,8 @@ class ServiceProvider extends AddonServiceProvider
     /**
      * Boot the add-on once Statamic has booted.
      *
-     * Registers the middleware that answers the redirect domains' requests, the
+     * Registers the middleware that answers the redirect domains' requests, the one
+     * that answers WordPress's `?p=` and `?page_id=` permalinks, the
      * hooks that answer a 404 with the `redirects` global set's rule for its path,
      * and the marketing-redirect workflow's permissions, Control Panel routes and
      * Tools nav items.
@@ -98,6 +102,8 @@ class ServiceProvider extends AddonServiceProvider
         $kernel = $this->app->make(HttpKernel::class);
         $kernel->pushMiddleware(ServeRedirectDomainRequests::class);
 
+        $this->redirectWordPressPermalinks($kernel);
+
         $this->answerNotFoundWithRedirects();
         $this->provideRedirectsBlueprint();
         $this->provideParametersBlueprint();
@@ -106,6 +112,42 @@ class ServiceProvider extends AddonServiceProvider
         $this->bootMarketingRedirectPermissions();
         $this->bootMarketingRedirectRoutes();
         $this->bootMarketingRedirectNav();
+    }
+
+    /**
+     * Put the WordPress permalink redirects at the front of the `statamic.web` group
+     * (UAMS-Web/aether-redirects#308).
+     *
+     * They go ahead of Statamic's own middleware, so a moved URL redirects before the
+     * static cache can serve the home page for it, and ahead of an access gate on that
+     * page. `$middlewareGroups` can only append. A host that changes the group in
+     * `bootstrap/app.php` makes the HTTP kernel own it, and the kernel's next change
+     * copies its groups over the router's, so the router's groups are copied into the
+     * kernel.
+     *
+     * @param  HttpKernel  $kernel  The application's HTTP kernel.
+     */
+    private function redirectWordPressPermalinks(HttpKernel $kernel): void
+    {
+        $router = $this->app->make(Router::class);
+        $router->prependMiddlewareToGroup('statamic.web', RedirectWordPressQueryPermalinks::class);
+
+        // Every Laravel HTTP kernel extends the framework's, so this only narrows the type
+        // for static analysis
+        // @pest-mutate-ignore:InstanceOfToTrue
+        if ($kernel instanceof FoundationKernel) {
+            // Read the router before either setter runs, because each one overwrites it
+            $routerGroups = $router->getMiddlewareGroups();
+            $priority = $router->middlewarePriority;
+            $groups = [];
+
+            foreach ($kernel->getMiddlewareGroups() as $name => $middleware) {
+                $groups[$name] = $routerGroups[$name] ?? $middleware;
+            }
+
+            $kernel->setMiddlewareGroups($groups);
+            $kernel->setMiddlewarePriority($priority);
+        }
     }
 
     /**
