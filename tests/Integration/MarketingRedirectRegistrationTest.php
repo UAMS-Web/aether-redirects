@@ -41,7 +41,7 @@ uses(IsolatesStache::class);
  * What the provider registers for the marketing-redirect workflow
  * (UAMS-Web/uams-statamic#398): its two permissions, and the Tools nav items
  * each shown only to a user holding the matching permission, the review queue
- * labelled with the number of requests awaiting approval.
+ * with the number of requests awaiting approval as a badge.
  *
  * @command  vendor/bin/pest tests/Integration/MarketingRedirectRegistrationTest.php
  */
@@ -164,6 +164,18 @@ function marketingRedirectRegistrationNavItems(): array
     }
 
     return $items;
+}
+
+/**
+ * The pending count the Marketing Redirects entry carries for its badge, or null with none.
+ */
+function marketingRedirectRegistrationBadge(): ?string
+{
+    $attributes = marketingRedirectRegistrationNavItems()['Marketing Redirects']->attributes();
+
+    return is_array($attributes) && is_string($attributes['data-aether-pending'] ?? null)
+        ? $attributes['data-aether-pending']
+        : null;
 }
 
 /**
@@ -296,7 +308,7 @@ it('shows neither item to a user holding neither permission', function (): void 
         ->and($items)->not->toHaveKey('Review Redirects');
 });
 
-it('labels the review queue with the pending count only when requests await approval', function (int $pending, string $label): void {
+it('badges the entry with the pending count only when requests await approval', function (int $pending, ?string $badge): void {
     // Store the given number of pending requests
     for ($i = 0; $i < $pending; $i++) {
         app(MarketingRedirectStore::class)->create(
@@ -306,14 +318,14 @@ it('labels the review queue with the pending count only when requests await appr
 
     marketingRedirectRegistrationSignIn([MarketingRedirectController::APPROVE_PERMISSION]);
 
-    expect(array_keys(marketingRedirectRegistrationNavItems()))->toContain($label);
+    expect(marketingRedirectRegistrationBadge())->toBe($badge);
 })->with([
-    'none pending' => [0, 'Review Redirects'],
-    'one pending' => [1, 'Review Redirects (1)'],
-    'two pending' => [2, 'Review Redirects (2)'],
+    'none pending' => [0, null],
+    'one pending' => [1, '1'],
+    'two pending' => [2, '2'],
 ]);
 
-it('adds the pending domain requests to the pending count', function (int $global, int $domain, string $label): void {
+it('adds the pending domain requests to the pending count', function (int $global, int $domain, string $badge): void {
     // Store the given number of pending requests on each path
     for ($i = 0; $i < $global; $i++) {
         app(MarketingRedirectStore::class)->create(
@@ -331,13 +343,13 @@ it('adds the pending domain requests to the pending count', function (int $globa
 
     marketingRedirectRegistrationSignIn([MarketingRedirectController::APPROVE_PERMISSION]);
 
-    expect(array_keys(marketingRedirectRegistrationNavItems()))->toContain($label);
+    expect(marketingRedirectRegistrationBadge())->toBe($badge);
 })->with([
-    'domain only' => [0, 2, 'Review Redirects (2)'],
-    'both' => [1, 2, 'Review Redirects (3)'],
+    'domain only' => [0, 2, '2'],
+    'both' => [1, 2, '3'],
 ]);
 
-it('counts a pending tagged-only request in the review queue label', function (): void {
+it('counts a pending tagged-only request in the badge', function (): void {
     // The host keeps tagged-only requests (UAMS-Web/aether-redirects#18)
     $collection = Collection::make(TaggedUrlRequestStore::COLLECTION);
     Assert::assertInstanceOf(StatamicCollection::class, $collection);
@@ -348,5 +360,32 @@ it('counts a pending tagged-only request in the review queue label', function ()
 
     marketingRedirectRegistrationSignIn([MarketingRedirectController::APPROVE_PERMISSION]);
 
-    expect(array_keys(marketingRedirectRegistrationNavItems()))->toContain('Review Redirects (2)');
+    expect(marketingRedirectRegistrationBadge())->toBe('2');
+});
+
+it('drops a reviewed request from the badge', function (): void {
+    $store = app(MarketingRedirectStore::class);
+    $first = $store->create(MarketingRedirect::fromInput(['source' => '/first', 'destination' => '/target']));
+    $second = $store->create(MarketingRedirect::fromInput(['source' => '/second', 'destination' => '/target']));
+    $user = marketingRedirectRegistrationSignIn([MarketingRedirectController::APPROVE_PERMISSION]);
+
+    $reviewer = $user->id();
+    Assert::assertIsString($reviewer);
+    Assert::assertIsString($first['id']);
+    Assert::assertIsString($second['id']);
+
+    $store->approve($first['id'], $reviewer);
+
+    expect(marketingRedirectRegistrationBadge())->toBe('1');
+
+    $store->reject($second['id'], $reviewer, 'No');
+
+    expect(marketingRedirectRegistrationBadge())->toBeNull();
+});
+
+it('shows no badge to a user who cannot review requests', function (): void {
+    app(MarketingRedirectStore::class)->create(MarketingRedirect::fromInput(['source' => '/pending', 'destination' => '/target']));
+    marketingRedirectRegistrationSignIn([MarketingRedirectController::PERMISSION]);
+
+    expect(marketingRedirectRegistrationBadge())->toBeNull();
 });

@@ -166,8 +166,9 @@ class ServiceProvider extends AddonServiceProvider
      * (UAMS-Web/uams-statamic#398, UAMS-Web/aether-redirects#221).
      *
      * The entry links to a landing page that lists the screens as cards. Requesters see the
-     * creation utility; approvers see the review queue, labelled with the number of requests
-     * awaiting approval. The entry shows to a user who sees at least one of them.
+     * creation utility; approvers see the review queue, and on the entry itself the number of
+     * requests awaiting approval, as a badge (UAMS-Web/aether-redirects#299). The entry shows
+     * to a user who sees at least one of them.
      */
     private function bootMarketingRedirectNav(): void
     {
@@ -182,6 +183,7 @@ class ServiceProvider extends AddonServiceProvider
 
             /** @var \Statamic\CP\Navigation\Nav $nav */
             $children = [];
+            $pending = 0;
 
             // Show the creation utility to users who can request redirects or tagged URLs, or make short links
             if (array_any(MarketingRedirectController::REQUEST_PERMISSIONS, fn (string $permission): bool => $user->can($permission))) {
@@ -192,19 +194,15 @@ class ServiceProvider extends AddonServiceProvider
                 $children[] = $item;
             }
 
-            // Show the review queue, with its pending count, to approvers
+            // Show the review queue to approvers
             if ($user->can(MarketingRedirectController::APPROVE_PERMISSION)) {
                 // Read the pending count once so approvers see outstanding work in the nav
                 $pending = app(MarketingRedirectStore::class)->pendingCount()
                     + count(app(RedirectDomainStore::class)->pending())
                     + count(app(TaggedUrlRequestStore::class)->pending());
 
-                $label = $pending > 0
-                    ? sprintf('%s (%d)', __('Review Redirects'), $pending)
-                    : __('Review Redirects');
-
                 /** @var NavItem $reviewItem */
-                $reviewItem = $nav->item($label);
+                $reviewItem = $nav->item(__('Review Redirects'));
                 $reviewItem->route('marketing-redirects.review');
                 $reviewItem->icon(MarketingRedirectController::ICON_REVIEW);
                 $children[] = $reviewItem;
@@ -220,6 +218,13 @@ class ServiceProvider extends AddonServiceProvider
             $tools->route('marketing-redirects.index');
             $tools->icon(MarketingRedirectController::ICON);
             $tools->children($children);
+
+            // Statamic binds these to the entry's link, where `resources/css/cp.css` draws the
+            // badge. A child cannot carry a view, and a view on this entry would replace the
+            // child list, so neither can hold Statamic's own badge component
+            if ($pending > 0) {
+                $tools->attributes(['data-aether-pending' => (string) $pending]);
+            }
         });
     }
 

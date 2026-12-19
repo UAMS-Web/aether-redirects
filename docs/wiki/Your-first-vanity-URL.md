@@ -19,7 +19,7 @@ Submit the request. The screen answers `Redirect submitted for review. It serves
 
 ## 3. Approve it
 
-The approver opens **Tools**, then **Review Redirects**. The item shows the number of requests waiting. Each row shows the destination, the dates and the Creative Services answer. Choose **Approve**: `Redirect approved. It now serves on its domain.`
+The approver opens **Tools**, then **Review Redirects**. **Marketing Redirects** carries a badge with the number of requests waiting. Each row shows the destination, the dates and the Creative Services answer. Choose **Approve**: `Redirect approved. It now serves on its domain.`
 
 **Warning:** the approver cannot be the requester. On a row the current user requested, the approve and reject buttons are disabled and the row says so.
 

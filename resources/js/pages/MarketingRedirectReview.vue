@@ -1,6 +1,6 @@
 <script setup>
 import { computed, getCurrentInstance, ref } from 'vue';
-import { Head } from '@statamic/cms/inertia';
+import { Head, router } from '@statamic/cms/inertia';
 import { Header, Panel, Card, Button } from '@statamic/cms/ui';
 
 /**
@@ -10,7 +10,8 @@ import { Header, Panel, Card, Button } from '@statamic/cms/ui';
  * reject each one. Approve POSTs to the row's `approve_url`; reject reveals a
  * required-reason field and POSTs to its `reject_url`. A request the current
  * user submitted is not reviewable (`can_review` is false) — the server also
- * forbids it, so this only disables the buttons. A reviewed row leaves the list.
+ * forbids it, so this only disables the buttons. A reviewed row leaves the list, and
+ * the page reloads so the menu's pending count follows (UAMS-Web/aether-redirects#298).
  *
  * A tagged-only request (`kind` `tagged`, UAMS-Web/aether-redirects#18) has no
  * domain or source; it shows its destination and request fields, and approving
@@ -77,6 +78,7 @@ async function approve(row) {
 
         flash.value = data.message;
         dropRow(row.id);
+        router.reload();
     } catch (error) {
         rowError.value[row.id] = messageFromError(error);
     } finally {
@@ -108,6 +110,7 @@ async function confirmReject(row) {
 
         flash.value = data.message;
         dropRow(row.id);
+        router.reload();
     } catch (error) {
         rowError.value[row.id] = messageFromError(error);
     } finally {

@@ -1,1 +1,28 @@
-/* Control Panel styles for the add-on. Empty until the first component needs one. */
+/* Control Panel styles for the add-on. */
+
+/*
+ * The pending review count on the Marketing Redirects menu item (UAMS-Web/aether-redirects#299),
+ * styled after the amber pill Statamic draws beside Updates.
+ */
+.nav-main a[data-aether-pending]::after {
+    content: attr(data-aether-pending);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(1.5em + 2px);
+    margin-inline-start: -0.375rem;
+    padding-inline: 0.3125rem;
+    border: 1px solid var(--color-amber-400);
+    border-radius: 9999px;
+    background: var(--color-amber-50);
+    color: var(--color-amber-700);
+    font-size: var(--text-2xs);
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.dark .nav-main a[data-aether-pending]::after {
+    border: 0;
+    background: var(--theme-color-gray-800);
+    color: var(--color-amber-300);
+}
