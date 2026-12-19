@@ -2,7 +2,7 @@ A request does not serve until an approver approves it. This guide covers the re
 
 ## Open the queue
 
-Open **Tools**, then **Marketing Redirects**, then **Review Redirects**. The item carries the number of requests waiting, such as `Review Redirects (3)`. The count adds three kinds of request:
+Open **Tools**, then **Marketing Redirects**, then **Review Redirects**. While requests are waiting, **Marketing Redirects** carries their number as a badge like the one on **Updates**, whether or not its children are open. The number follows an approval or a rejection without a reload, and no badge shows when nothing is waiting. The count adds three kinds of request:
 
 - rules for the main site, saved in the `redirects` global set;
 - rules for a redirect domain, saved as `redirect_domains` entries, including short links that wait for review;

@@ -1,5 +1,6 @@
-import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { router } from '@statamic/cms/inertia';
+import { flushPromises, mount } from '@vue/test-utils';
+import { describe, expect, it, vi } from 'vitest';
 import Review from '../../resources/js/pages/MarketingRedirectReview.vue';
 
 const row = { id: 'one', kind: 'redirect', host: 'uams.info', source: '/a', destination: 'https://uams.edu/a', can_review: true };
@@ -18,6 +19,42 @@ describe('MarketingRedirectReview', () => {
             heading: 'Pending requests',
             subheading: '1 redirect awaiting approval. A redirect does not serve until it is approved.',
         });
+    });
+
+    it.each([
+        ['approving', ['Approve'], 'Approved.'],
+        ['rejecting', ['Reject', 'Confirm rejection'], 'Rejected.'],
+    ])('reloads the page after %s, so the menu count follows', async (_action, buttons, message) => {
+        const reload = vi.spyOn(router, 'reload').mockImplementation(() => {});
+        const $axios = { post: vi.fn().mockResolvedValue({ data: { message } }) };
+        const wrapper = mount(Review, {
+            props: { redirects: [row] },
+            global: { config: { globalProperties: { __: (key) => key, $axios } } },
+        });
+
+        for (const label of buttons) {
+            await wrapper.findAll('button').find((button) => button.text() === label).trigger('click');
+        }
+
+        await flushPromises();
+
+        expect(reload).toHaveBeenCalledTimes(1);
+        reload.mockRestore();
+    });
+
+    it('does not reload the page when a review is refused', async () => {
+        const reload = vi.spyOn(router, 'reload').mockImplementation(() => {});
+        const $axios = { post: vi.fn().mockRejectedValue(new Error('refused')) };
+        const wrapper = mount(Review, {
+            props: { redirects: [row] },
+            global: { config: { globalProperties: { __: (key) => key, $axios } } },
+        });
+
+        await wrapper.findAll('button').find((button) => button.text() === 'Approve').trigger('click');
+        await flushPromises();
+
+        expect(reload).not.toHaveBeenCalled();
+        reload.mockRestore();
     });
 
     it('puts the list in a card', () => {
