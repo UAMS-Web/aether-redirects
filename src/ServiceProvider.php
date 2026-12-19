@@ -113,7 +113,7 @@ class ServiceProvider extends AddonServiceProvider
      * (UAMS-Web/uams-statamic#398).
      *
      * Requesting and approving are separate permissions, so a requester can be
-     * kept from approving their own request. Making a `go.uams.edu` short link is
+     * kept from approving their own request (a super admin excepted). Making a `go.uams.edu` short link is
      * its own permission (UAMS-Web/aether-redirects#84).
      */
     private function bootMarketingRedirectPermissions(): void

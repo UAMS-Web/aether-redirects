@@ -6,7 +6,7 @@ The add-on registers seven permissions in a **Redirects** group, which a role is
 | Request custom vanity URLs | `request custom vanity urls` | A vanity URL on a vanity domain, with a back-half the requester types or one the system generates, and a tagged URL. Not the main site and not `go.uams.edu`. Includes the two below. |
 | Request vanity URLs | `request vanity urls` | A vanity URL on a vanity domain with a generated back-half only (the source is left blank), and a tagged URL. Includes the one below. |
 | Request tagged URLs | `request tagged urls` | A tagged URL alone, with no vanity URL. |
-| Approve marketing redirects | `approve marketing redirects` | The review queue, with approve and reject. Never for a request the user made. Also opens a QR code screen. |
+| Approve marketing redirects | `approve marketing redirects` | The review queue, with approve and reject. Never for a request the user made, unless the user is a super admin. Also opens a QR code screen. |
 | Create short links | `create short links` | A short link on `go.uams.edu`. |
 | Manage redirect domains | `manage redirect domains` | Creating or changing a record of the domain list. |
 

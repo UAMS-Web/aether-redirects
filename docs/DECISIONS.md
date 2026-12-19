@@ -235,3 +235,11 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Why.** The box reads "Or type a value", and text typed there was dropped from the issued URL without an error.
 
 **Rejected.** Refusing the submission until an option is chosen, or disabling the box until then.
+
+## 2026-12-18: A super admin may review their own request (#297)
+
+**Decision.** A super admin can approve or reject a request they made: a redirect, a redirect domain entry or a tagged URL request. Every other user, including one who holds `approve marketing redirects`, still cannot.
+
+**Why.** A site with one approver, or one person testing the workflow, could not finish a request without a second account.
+
+**Rejected.** Keeping the no-self-approve rule of `UAMS-Web/uams-statamic-archive#1357` for super admins too.

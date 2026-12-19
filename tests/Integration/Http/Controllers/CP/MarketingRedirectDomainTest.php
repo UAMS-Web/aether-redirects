@@ -88,6 +88,20 @@ it('forbids the creator approving their own request on a domain', function (): v
     expect(mrdField($id, 'status'))->toBe('pending');
 });
 
+it('lets a super admin review their own request on a domain', function (string $action, array $data, string $status): void {
+    $user = mrdSuper();
+
+    /** @var string $id */
+    $id = mrdSubmit($user)->json('redirect.id');
+
+    test()->postJson(mrdRoute('marketing-redirects.'.$action, ['redirect' => $id]), $data)->assertOk();
+
+    expect(mrdField($id, 'status'))->toBe($status);
+})->with([
+    'approve' => ['approve', [], 'approved'],
+    'reject' => ['reject', ['reason' => 'nope'], 'rejected'],
+]);
+
 it('retains a rejected request with its reason and never serves it', function (): void {
     $response = mrdSubmit(mrdCreator(), ['source' => '/nope']);
     $response->assertCreated();

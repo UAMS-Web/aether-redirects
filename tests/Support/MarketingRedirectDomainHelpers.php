@@ -110,6 +110,18 @@ function mrdApprover(): FileStatamicUser
 }
 
 /**
+ * A super admin, who holds every permission.
+ */
+function mrdSuper(): FileStatamicUser
+{
+    $user = mrdUser([]);
+    $user->makeSuper();
+    $user->save();
+
+    return $user;
+}
+
+/**
  * Save a published redirect domain entry directly, as an approved rule unless the data says otherwise.
  *
  * @param  array<string, mixed>  $data  The entry's fields.

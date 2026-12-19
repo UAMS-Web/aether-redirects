@@ -117,6 +117,23 @@ function marketingRedirectCreatorOnlyUser(): FileStatamicUser
 }
 
 /**
+ * Persist a user who is not a super admin and can both create and approve redirects.
+ */
+function marketingRedirectCreatorApproverUser(): FileStatamicUser
+{
+    $user = marketingRedirectCreatorOnlyUser();
+
+    $role = Role::make('marketing-redirect-approver');
+    $role->permissions(['access cp', 'approve marketing redirects']);
+    $role->save();
+
+    $user->assignRole('marketing-redirect-approver');
+    $user->save();
+
+    return $user;
+}
+
+/**
  * Store one pending redirect as the given user and return its id.
  *
  * @param  array<string, mixed>  $overrides
@@ -474,7 +491,7 @@ it('renders the review queue for an approver', function (): void {
 
 it('forbids a creator from approving their own request (no self-approve)', function (): void {
     // One user both creates and tries to approve — the guard must forbid it.
-    $creator = marketingRedirectSuperUser();
+    $creator = marketingRedirectCreatorApproverUser();
     $id = marketingRedirectStorePending($creator);
 
     test()->actingAs($creator);
@@ -489,8 +506,37 @@ it('forbids a creator from approving their own request (no self-approve)', funct
     expect($found['status'])->toBe('pending');
 });
 
-it('forbids a creator from rejecting their own request', function (): void {
+it('lets a super admin review their own request', function (string $action, array $data, string $status): void {
     $creator = marketingRedirectSuperUser();
+    $id = marketingRedirectStorePending($creator);
+
+    test()->actingAs($creator);
+
+    test()->postJson(marketingRedirectCpRoute('marketing-redirects.'.$action, ['redirect' => $id]), $data)
+        ->assertOk();
+
+    /** @var array{status: string} $found */
+    $found = app(MarketingRedirectStore::class)->find($id);
+    expect($found['status'])->toBe($status);
+})->with([
+    'approve' => ['approve', [], 'approved'],
+    'reject' => ['reject', ['reason' => 'nope'], 'rejected'],
+]);
+
+it("enables the review of a super admin's own request", function (): void {
+    $creator = marketingRedirectSuperUser();
+    marketingRedirectStorePending($creator);
+
+    test()->actingAs($creator);
+
+    test()->get(marketingRedirectCpRoute('marketing-redirects.review'))
+        ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
+            ->component('aether-redirects::MarketingRedirectReview', false)
+            ->where('redirects.0.can_review', true));
+});
+
+it('forbids a creator from rejecting their own request', function (): void {
+    $creator = marketingRedirectCreatorApproverUser();
     $id = marketingRedirectStorePending($creator);
 
     test()->actingAs($creator);
@@ -592,7 +638,7 @@ it('forbids the review endpoints for a user without any redirect permission', fu
 it('renders the pending queue payload with per-row action URLs and self-review flags', function (): void {
     // Two pending requests: one the viewer submitted (with a full field set),
     // one from someone else.
-    $viewer = marketingRedirectSuperUser();
+    $viewer = marketingRedirectCreatorApproverUser();
     $ownId = marketingRedirectStorePending($viewer, [
         'source' => '/own',
         'destination' => '/own-dest',
