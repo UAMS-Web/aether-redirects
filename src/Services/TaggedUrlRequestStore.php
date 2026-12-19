@@ -315,12 +315,13 @@ final readonly class TaggedUrlRequestStore implements RedirectRequestStore
     /**
      * The choices of a stored row as an approver reads them: each option's label beside what it is for.
      *
-     * The channel comes first, then each step in cascade order, then each list choice named
-     * for the parameter that reads it. A choice whose option has since been removed shows its id,
+     * The channel comes first, then each step in cascade order, then each list named for the
+     * parameters that read it. A typed value is kept whether or not an option was chosen beside
+     * it, in `custom`; `option` is null when none was (UAMS-Web/aether-redirects#300). A choice whose option has since been removed shows its id,
      * since the label is gone (UAMS-Web/aether-redirects#120).
      *
      * @param  array<string, mixed>  $row  A stored row.
-     * @return list<array{name: string, option: string, custom: string|null}>
+     * @return list<array{name: string, option: string|null, custom: string|null}>
      */
     public function choiceSummary(array $row): array
     {
@@ -331,36 +332,45 @@ final readonly class TaggedUrlRequestStore implements RedirectRequestStore
      * The choices of a request as an approver reads them: each option's label beside what it is for.
      *
      * @param  TaggedUrlRequest  $request  The request's choices
-     * @return list<array{name: string, option: string, custom: string|null}>
+     * @return list<array{name: string, option: string|null, custom: string|null}>
      */
     public function summaryOf(TaggedUrlRequest $request): array
     {
         $catalog = $this->reader->catalog();
 
-        // The parameter that reads each list names it
-        $listNames = [];
+        // The parameters that read each step or list name it
+        $readers = [];
 
         foreach ($this->reader->parameterList() as $parameter) {
-            if ($parameter->from === TaggedUrlParameter::FROM_LIST) {
-                $listNames[$parameter->source] = $parameter->name;
+            if ($parameter->from === TaggedUrlParameter::FROM_STEP || $parameter->from === TaggedUrlParameter::FROM_LIST) {
+                $readers[$parameter->source][] = $parameter->name;
             }
         }
 
-        $label = static fn (string $id): string => $catalog->option($id)->label ?? $id;
+        $name = static fn (int|string $key): string => isset($readers[$key]) ? implode(', ', $readers[$key]) : sprintf('%s', $key);
+        $label = static fn (?string $id): ?string => $id === null ? null : ($catalog->option($id)->label ?? $id);
+        $typed = array_filter($request->custom, static fn (string $value): bool => trim($value) !== '');
         $summary = [];
 
         if ($request->channel !== null) {
             $summary[] = ['name' => self::CHANNEL_FIELD, 'option' => $label($request->channel), 'custom' => null];
         }
 
+        // A step shows under its own name, or under its parameters' names when it carries typed text
         foreach (TaggedUrlLookup::steps() as $step) {
-            if (isset($request->steps[$step])) {
-                $summary[] = ['name' => $step, 'option' => $label($request->steps[$step]), 'custom' => $request->custom[$step] ?? null];
+            $option = $request->steps[$step] ?? null;
+            $custom = $typed[$step] ?? null;
+
+            if ($option !== null || $custom !== null) {
+                $summary[] = ['name' => $custom === null ? $step : $name($step), 'option' => $label($option), 'custom' => $custom];
             }
         }
 
-        foreach ($request->lists as $listId => $optionId) {
-            $summary[] = ['name' => $listNames[$listId] ?? sprintf('%s', $listId), 'option' => $label($optionId), 'custom' => $request->custom[$listId] ?? null];
+        // Then each list with a choice or typed text, the chosen ones first
+        foreach (array_keys($request->lists + $typed) as $listId) {
+            if (! \in_array($listId, TaggedUrlLookup::steps(), true)) {
+                $summary[] = ['name' => $name($listId), 'option' => $label($request->lists[$listId] ?? null), 'custom' => $typed[$listId] ?? null];
+            }
         }
 
         return $summary;

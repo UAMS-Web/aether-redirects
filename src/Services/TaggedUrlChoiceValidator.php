@@ -161,7 +161,7 @@ final readonly class TaggedUrlChoiceValidator
             }
         }
 
-        // Custom values sit beside a step or list choice
+        // Custom values belong to a step or a list, chosen or not
         $custom = [];
         $customKeys = $readLists + array_flip(TaggedUrlLookup::steps());
 

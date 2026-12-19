@@ -30,4 +30,29 @@ describe('MarketingRedirectReview', () => {
         expect(message.text()).toBe('Nothing to review right now.');
         expect(message.classes().filter((name) => name.includes('bg-'))).toEqual([]);
     });
+
+    it('marks each typed value with its parameter, alone or beside a picked option', () => {
+        const wrapper = mountPage([
+            {
+                ...row,
+                kind: 'tagged',
+                choices: [
+                    { name: 'utm_source', option: null, custom: 'Spring Push' },
+                    { name: 'utm_medium', option: 'Feed', custom: 'Extra' },
+                    { name: 'channel', option: 'Social', custom: null },
+                ],
+            },
+        ]);
+        const [alone, appended, picked] = wrapper.findAll('[data-choice]');
+
+        expect(alone.text()).toBe('utm_source: typed "Spring Push" ·');
+        expect(appended.text()).toBe('utm_medium: Feed + typed "Extra" ·');
+        expect(picked.find('[data-typed]').exists()).toBe(false);
+    });
+
+    it('marks a typed value on a vanity request', () => {
+        const tagged = { choices: [{ name: 'utm_source', option: null, custom: 'Spring Push' }], fields: {}, suppress_utm: false };
+
+        expect(mountPage([{ ...row, tagged }]).find('[data-typed]').text()).toBe('typed "Spring Push"');
+    });
 });

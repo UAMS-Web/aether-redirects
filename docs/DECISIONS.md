@@ -227,3 +227,11 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Keeping `^6.40`: a floor no run installs is a promise nothing checks.
 
 **Companion.** `UAMS-Web/statamic-addon-template#197`.
+
+## 2026-12-18: A typed value on the tagged URL form stands alone (#300)
+
+**Decision.** A value typed beside a step or a list, with no option chosen, is the parameter's value, trimmed and lowercased. With an option chosen it is still appended as `option_typed`. It narrows no later step. The review screen marks every typed value as typed, beside its parameter.
+
+**Why.** The box reads "Or type a value", and text typed there was dropped from the issued URL without an error.
+
+**Rejected.** Refusing the submission until an option is chosen, or disabling the box until then.

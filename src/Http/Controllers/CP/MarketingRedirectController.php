@@ -1052,7 +1052,7 @@ class MarketingRedirectController extends CpController
      *
      * @param  array<string, mixed>  $row  The stored request
      * @param  TaggedUrlRequestStore  $taggedStore  The store that reads the choices' labels
-     * @return array{choices: list<array{name: string, option: string, custom: string|null}>, fields: array<array-key, string>, suppress_utm: bool}
+     * @return array{choices: list<array{name: string, option: string|null, custom: string|null}>, fields: array<array-key, string>, suppress_utm: bool}
      */
     private static function taggedChoicesPayload(array $row, TaggedUrlRequestStore $taggedStore): array
     {

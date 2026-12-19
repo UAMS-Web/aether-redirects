@@ -334,6 +334,34 @@ it('shows the custom value typed beside a step choice, and none beside a step th
     test()->actingAs(mrdApprover());
     test()->get(mrdRoute('marketing-redirects.review'))
         ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page
-            ->where('redirects.0.choices.1', ['name' => 'source', 'option' => 'Facebook', 'custom' => 'Group'])
+            ->where('redirects.0.choices.1', ['name' => 'utm_source', 'option' => 'Facebook', 'custom' => 'Group'])
             ->where('redirects.0.choices.2', ['name' => 'medium', 'option' => 'Feed', 'custom' => null]));
+});
+
+it('submits a step and a list with only a typed value, and issues the URL with them', function (): void {
+    // With nothing picked at the step, the next one offers what it offers for no choice
+    tcSubmit(mrdCreator(), ['channel' => 'ch-social', 'steps' => ['medium' => 'med-feed'], 'custom_values' => ['source' => 'Spring Push']])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['steps.medium']);
+
+    $id = tcId(tcSubmit(mrdCreator(), [
+        'channel' => 'ch-social',
+        'steps' => ['medium' => 'med-other'],
+        'custom_values' => ['source' => ' Spring Push ', 'regions' => 'Delta'],
+    ]));
+
+    expect(tcField($id, 'custom_values'))->toBe(['source' => 'Spring Push', 'regions' => 'Delta']);
+
+    test()->actingAs(mrdApprover());
+    test()->get(mrdRoute('marketing-redirects.review'))
+        ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page->where('redirects.0.choices', [
+            ['name' => 'channel', 'option' => 'Social', 'custom' => null],
+            ['name' => 'utm_source', 'option' => null, 'custom' => 'Spring Push'],
+            ['name' => 'medium', 'option' => 'Other', 'custom' => null],
+            ['name' => 'region', 'option' => null, 'custom' => 'Delta'],
+        ]));
+
+    tcApprove($id)
+        ->assertOk()
+        ->assertJsonPath('redirect.'.TaggedUrlRequestStore::TAGGED_URL_FIELD, 'https://www.uams.edu/flu?utm_source=spring%20push&utm_medium=other&utm_campaign=flu-2026&region=delta');
 });

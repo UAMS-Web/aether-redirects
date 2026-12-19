@@ -10,7 +10,7 @@ Open **Tools**, then **Marketing Redirects**, then **Review Redirects**. The ite
 
 ## Approve
 
-Each row shows what was requested: the destination, the dates, the Creative Services answer and job number, and for a tagged request the choices made. Check the job number against the job.
+Each row shows what was requested: the destination, the dates, the Creative Services answer and job number, and for a tagged request the choices made. A value the requester typed is marked `typed` beside its parameter, whether it stands alone or is added to a picked option. Check the job number against the job.
 
 Choose **Approve**. The response says what happened:
 

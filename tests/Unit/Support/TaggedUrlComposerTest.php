@@ -356,3 +356,21 @@ it('names each date field once, by the first parameter that asks for a date', fu
     expect($composer->dateFields())->toBe(['launch' => 'utm_date', 'end' => 'utm_end'])
         ->and($composer->compose($request))->toBe('https://uams.edu/?typed=2026-03-01&utm_date=2026-03-01&again=2026-03-01');
 });
+
+it('takes a typed value alone when no option is chosen, for a step and for a list', function (): void {
+    $composer = taggedExampleComposer([
+        new TaggedUrlParameter('utm_source', TaggedUrlParameter::FROM_STEP, 'source'),
+        new TaggedUrlParameter('utm_org', TaggedUrlParameter::FROM_LIST, 'org-units'),
+        new TaggedUrlParameter('utm_medium', TaggedUrlParameter::FROM_STEP, 'medium'),
+    ]);
+    $request = new TaggedUrlRequest('https://uams.edu/x', channel: 'ch-social', custom: ['source' => ' Spring Push ', 'org-units' => 'WEB', 'medium' => '  ']);
+
+    expect($composer->compose($request))->toBe('https://uams.edu/x?utm_source=spring%20push&utm_org=web')
+        ->and($composer->listFor('medium', $request))->toBe('generic-media');
+});
+
+it('still drops a typed value beside an option that no longer exists', function (): void {
+    $composer = taggedExampleComposer([new TaggedUrlParameter('utm_source', TaggedUrlParameter::FROM_STEP, 'source')]);
+
+    expect($composer->compose(new TaggedUrlRequest('https://uams.edu/x', steps: ['source' => 'gone'], custom: ['source' => 'Spring'])))->toBe('https://uams.edu/x');
+});
