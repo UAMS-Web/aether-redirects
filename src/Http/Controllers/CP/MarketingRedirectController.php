@@ -45,7 +45,7 @@ use UAMSWeb\Aether\Redirects\Support\TypedBackHalf;
  * *pending* request that does not serve until approved (UAMS-Web/uams-statamic-archive#1357). `index` renders
  * the review queue; `approve` / `reject` act on a pending request. Creation is
  * gated by the `create marketing redirects` permission; review is gated by the
- * separate `approve marketing redirects` permission, and a creator may never
+ * separate `approve marketing redirects` permission, and only a super admin may
  * review their own request. There is no public creation path in this slice (the
  * #56 trust-boundary decision).
  *
@@ -526,7 +526,7 @@ class MarketingRedirectController extends CpController
         TaggedUrlRequestStore $taggedStore,
         TaggedVanityIssuer $issuer
     ): JsonResponse {
-        // Only approvers may approve, and never their own request.
+        // Only approvers may approve, and only a super admin their own request.
         $this->authorize(self::APPROVE_PERMISSION);
 
         // Reject an unknown id, an already-reviewed row, or a self-review.
@@ -575,7 +575,7 @@ class MarketingRedirectController extends CpController
         RedirectDomainStore $domainStore,
         TaggedUrlRequestStore $taggedStore
     ): JsonResponse {
-        // Only approvers may reject, and never their own request.
+        // Only approvers may reject, and only a super admin their own request.
         $this->authorize(self::APPROVE_PERMISSION);
 
         // A rejection must carry a reason so the record explains the decision.
@@ -998,7 +998,7 @@ class MarketingRedirectController extends CpController
      * Build the review-screen payload from the pending redirect rows.
      *
      * Each entry carries the display fields plus its own approve/reject URLs and
-     * a `can_review` flag — false for a request the current user submitted, so
+     * a `can_review` flag — false for a request the current user may not review as its submitter, so
      * the screen can disable the actions the server also forbids (UAMS-Web/uams-statamic-archive#1357).
      *
      * A tagged-only request (UAMS-Web/aether-redirects#18) has no domain or source,
@@ -1015,7 +1015,7 @@ class MarketingRedirectController extends CpController
         $currentUserId = $this->currentUserId();
 
         // Map each pending redirect row to the shape the review screen consumes.
-        $redirects = array_map(static function (array $row) use ($currentUserId, $taggedStore): array {
+        $redirects = array_map(function (array $row) use ($currentUserId, $taggedStore): array {
             // The '' fallback cannot render: a row without an id fails the action
             // URL generation below either way, and every row the store writes
             // carries an id.
@@ -1037,7 +1037,7 @@ class MarketingRedirectController extends CpController
                 'creative_services' => ($row['creative_services'] ?? false) === true,
                 'job_number' => \is_string($row['job_number'] ?? null) ? $row['job_number'] : null,
                 'tagged' => TaggedVanityIssuer::carriesChoices($row) ? self::taggedChoicesPayload($row, $taggedStore) : null,
-                'can_review' => $submittedBy === null || $submittedBy !== $currentUserId,
+                'can_review' => ! $this->isBlockedSelfReview($submittedBy, $currentUserId),
                 'approve_url' => cp_route('marketing-redirects.approve', ['redirect' => $id]),
                 'reject_url' => cp_route('marketing-redirects.reject', ['redirect' => $id]),
             ];
@@ -1098,10 +1098,29 @@ class MarketingRedirectController extends CpController
             'job_number' => \is_string($row['job_number'] ?? null) ? $row['job_number'] : null,
             'requester' => \is_string($row['requester'] ?? null) ? $row['requester'] : null,
             'notes' => \is_string($row['notes'] ?? null) ? $row['notes'] : null,
-            'can_review' => $submittedBy === null || $submittedBy !== $currentUserId,
+            'can_review' => ! $this->isBlockedSelfReview($submittedBy, $currentUserId),
             'approve_url' => cp_route('marketing-redirects.approve', ['redirect' => $id]),
             'reject_url' => cp_route('marketing-redirects.reject', ['redirect' => $id]),
         ];
+    }
+
+    /**
+     * Whether the current user is kept from reviewing a request because they made it.
+     *
+     * Nobody reviews their own request (UAMS-Web/uams-statamic-archive#1357), except a super
+     * admin (UAMS-Web/aether-redirects#297).
+     *
+     * @param  string|null  $submittedBy  The user id stored on the request
+     * @param  string|null  $currentUserId  The current user's id
+     */
+    private function isBlockedSelfReview(?string $submittedBy, ?string $currentUserId): bool
+    {
+        // Every caller runs behind the CP auth middleware and a permission gate,
+        // so there is always a current user and the null-safe call never short-circuits.
+        // @pest-mutate-ignore:RemoveNullSafeOperator
+        return $submittedBy !== null
+            && $submittedBy === $currentUserId
+            && User::current()?->isSuper() !== true;
     }
 
     /**
@@ -1110,7 +1129,7 @@ class MarketingRedirectController extends CpController
      * Returns the stored row when the request may be reviewed, or a JsonResponse
      * describing why it may not: a 404 for an unknown id, a 422 for an
      * already-reviewed request, and a 403 when the current user is the one who
-     * submitted it (no self-approve).
+     * submitted it and is not a super admin (no self-approve).
      *
      * @param  string  $id  The candidate redirect row id
      * @param  RedirectRequestStore  $store  The store that holds, or would hold, the request
@@ -1130,10 +1149,10 @@ class MarketingRedirectController extends CpController
             return $this->unprocessable('status', __('This redirect has already been reviewed.'));
         }
 
-        // A creator may never review their own request (UAMS-Web/uams-statamic-archive#1357 — no self-approve).
+        // Only a super admin may review their own request (UAMS-Web/aether-redirects#297).
         $submittedBy = \is_string($row['submitted_by'] ?? null) ? $row['submitted_by'] : null;
 
-        if ($submittedBy !== null && $submittedBy === $this->currentUserId()) {
+        if ($this->isBlockedSelfReview($submittedBy, $this->currentUserId())) {
             return response()->json(
                 ['message' => __('You cannot review a redirect you requested.')],
                 403

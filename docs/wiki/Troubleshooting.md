@@ -97,9 +97,9 @@ Making the QR files answers `No asset container is set up for QR codes, so no fi
 
 The approve and reject buttons are disabled on a row, which reads `You requested this redirect, so you cannot review it.` The message in the heading comes from the endpoint.
 
-**Cause:** nobody approves their own request.
+**Cause:** nobody approves their own request, except a super admin.
 
-**Fix:** another user who holds *Approve marketing redirects* reviews it.
+**Fix:** another user who holds *Approve marketing redirects* reviews it, or a super admin reviews their own.
 
 ## "Tagged URL parameters are not set up"
 

@@ -402,6 +402,23 @@ it('ignores a status, tagged URL or submitter the requester sends', function ():
         ->and(turField($id, 'reviewed_by'))->toBeNull();
 });
 
+it('lets a super admin review their own tagged-only request', function (string $action, array $data, string $status): void {
+    /** @var array<string, mixed> $data */
+    $super = mrdSuper();
+    $id = turId(turSubmit($super));
+
+    test()->actingAs($super);
+    test()->get(mrdRoute('marketing-redirects.review'))
+        ->assertInertia(fn (AssertableInertia $page): AssertableInertia => $page->where('redirects.0.can_review', true));
+
+    turReview($super, $action, $id, $data)->assertOk();
+
+    expect(turField($id, 'status'))->toBe($status);
+})->with([
+    'approve' => ['approve', [], 'approved'],
+    'reject' => ['reject', ['reason' => 'nope'], 'rejected'],
+]);
+
 it('leaves every utm_ parameter off the issued URL when the request suppresses them', function (): void {
     $id = turId(turSubmit(mrdCreator(), [TaggedUrlRequestStore::SUPPRESS_FIELD => true]));
 
