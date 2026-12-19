@@ -314,3 +314,13 @@ it('issues a main-site request its tagged destination at approval and keeps it',
     expect(tvQuery($issued))->toContain('utm_source=facebook')
         ->and(tvQuery($issued))->not->toContain('utm_vanity=');
 });
+
+it('issues a vanity redirect that carries a value typed with no option chosen', function (): void {
+    mrdSubmit(mrdCreator(), ['source' => '/typed', 'channel' => 'ch-social', 'custom_values' => ['source' => 'Spring Push']])->assertCreated();
+
+    $id = tvId('/typed');
+
+    tvApprove($id)->assertOk();
+
+    expect(tvQuery(tvStored($id, 'target_url')))->toContain('utm_source=spring%20push');
+});

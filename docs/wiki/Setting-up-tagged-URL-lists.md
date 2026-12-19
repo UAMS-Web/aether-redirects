@@ -109,7 +109,7 @@ Add a parameter whose `source_type` is `request_field` and whose `request_field`
 - Parameters are added in the order of the `parameters` list, each name and value percent-encoded, so a value with a space or an `&` still yields a valid URL.
 - A parameter with no value is left out.
 - A parameter the destination already carries is replaced, not repeated, and the destination's fragment stays at the end.
-- A free-text custom value typed beside a list choice is appended to the list's value with `_`, and the joined result is lowercased. With no custom value the list's value is used as it stands.
+- A free-text custom value typed beside a list choice is appended to the list's value with `_`, and the joined result is lowercased. With no custom value the list's value is used as it stands. With no option chosen, the custom value is used on its own, trimmed and lowercased, and it narrows nothing: later steps offer what they offer when that step has no choice.
 - A request's suppress flag leaves every `utm_*` parameter out and keeps the others.
 
 ## A worked example

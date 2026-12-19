@@ -203,15 +203,20 @@ final readonly class TaggedUrlComposer
     }
 
     /**
-     * The value of a chosen option, with any custom value appended.
+     * The value of a chosen option with any custom value appended, or the custom value alone when
+     * no option is chosen (UAMS-Web/aether-redirects#300).
      *
      * @param  string|null  $optionId  The chosen option's id
      * @param  string|null  $custom  The free-text custom value beside it
-     * @return string The value, or an empty string when nothing is chosen or the option is gone
+     * @return string The value, or an empty string when there is nothing chosen or typed, or the chosen option is gone
      */
     private function optionValue(?string $optionId, ?string $custom): string
     {
-        $option = $optionId === null ? null : $this->catalog->option($optionId);
+        if ($optionId === null) {
+            return mb_strtolower(trim($custom ?? ''));
+        }
+
+        $option = $this->catalog->option($optionId);
 
         return $option instanceof LookupOption ? TaggedUrl::value($option->value, $custom) : '';
     }

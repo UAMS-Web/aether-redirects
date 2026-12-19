@@ -149,7 +149,7 @@ async function confirmReject(row) {
                                     </p>
                                     <p v-if="row.choices && row.choices.length" class="mt-1 text-xs text-gray-500">
                                         <span v-for="choice in row.choices" :key="choice.name" data-choice>
-                                            <code>{{ choice.name }}</code>: {{ choice.option }}<template v-if="choice.custom"> ({{ choice.custom }})</template> ·
+                                            <code>{{ choice.name }}</code>: {{ choice.option }}<span v-if="choice.custom" data-typed><template v-if="choice.option"> + </template>{{ __('typed') }} "{{ choice.custom }}"</span> ·
                                         </span>
                                     </p>
                                     <p class="mt-1 text-xs text-gray-500">
@@ -183,7 +183,7 @@ async function confirmReject(row) {
                                 <p v-if="row.tagged" class="mt-1 text-xs text-gray-500" data-tagged>
                                     {{ __('Tagged URL') }}:
                                     <span v-for="choice in row.tagged.choices" :key="choice.name" data-choice>
-                                        <code>{{ choice.name }}</code>: {{ choice.option }}<template v-if="choice.custom"> ({{ choice.custom }})</template> ·
+                                        <code>{{ choice.name }}</code>: {{ choice.option }}<span v-if="choice.custom" data-typed><template v-if="choice.option"> + </template>{{ __('typed') }} "{{ choice.custom }}"</span> ·
                                     </span>
                                     <span v-for="(value, name) in row.tagged.fields" :key="name"><code>{{ name }}</code>={{ value }} · </span>
                                     <span v-if="row.tagged.suppress_utm">{{ __('utm_ parameters left off') }}</span>
