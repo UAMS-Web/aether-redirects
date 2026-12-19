@@ -230,3 +230,9 @@ it('reads a blank stored channel as no channel, and a number as the id it is', f
         ->and(TaggedUrlRequestStore::choices(['channel' => 'ch1'])->channel)->toBe('ch1')
         ->and(TaggedUrlRequestStore::choices(['steps' => ['source' => 's1', 'medium' => 3]])->steps)->toBe(['source' => 's1']);
 });
+
+it('leaves a blank typed value out of what the approver reads', function (): void {
+    $summary = turStore()->summaryOf(new TaggedUrlRequest('https://www.uams.edu/', custom: ['source' => '  ', 'l1' => '', 'l2' => 'Delta']));
+
+    expect($summary)->toBe([['name' => 'l2', 'option' => null, 'custom' => 'Delta']]);
+});

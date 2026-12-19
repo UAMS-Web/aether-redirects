@@ -367,10 +367,8 @@ final readonly class TaggedUrlRequestStore implements RedirectRequestStore
         }
 
         // Then each list with a choice or typed text, the chosen ones first
-        foreach (array_keys($request->lists + $typed) as $listId) {
-            if (! \in_array($listId, TaggedUrlLookup::steps(), true)) {
-                $summary[] = ['name' => $name($listId), 'option' => $label($request->lists[$listId] ?? null), 'custom' => $typed[$listId] ?? null];
-            }
+        foreach (array_keys(array_diff_key($request->lists + $typed, array_flip(TaggedUrlLookup::steps()))) as $listId) {
+            $summary[] = ['name' => $name($listId), 'option' => $label($request->lists[$listId] ?? null), 'custom' => $typed[$listId] ?? null];
         }
 
         return $summary;
