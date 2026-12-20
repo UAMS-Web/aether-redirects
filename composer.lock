@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1f2707b13eec6899a6e6ebbdba6c3f3d",
+    "content-hash": "5c708c3056b96d945b3f6e4e0dc157e0",
     "packages": [
         {
             "name": "ajthinking/archetype",
@@ -9761,21 +9761,21 @@
         },
         {
             "name": "uams-web/aether-shared",
-            "version": "v0.13.0",
+            "version": "v0.15.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/UAMS-Web/aether-shared.git",
-                "reference": "2d5684cd0f1a22bbd66a4967646e08b319c66c4e"
+                "reference": "ab6f121702195566d57678dd0521a7d52ce676a1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/aether-shared/zipball/2d5684cd0f1a22bbd66a4967646e08b319c66c4e",
-                "reference": "2d5684cd0f1a22bbd66a4967646e08b319c66c4e",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-shared/zipball/ab6f121702195566d57678dd0521a7d52ce676a1",
+                "reference": "ab6f121702195566d57678dd0521a7d52ce676a1",
                 "shasum": ""
             },
             "require": {
                 "php": "^8.4",
-                "statamic/cms": "^6.35",
+                "statamic/cms": "^6.43.2",
                 "uams-web/aether-enums": ">=0.1 <1.0",
                 "uams-web/aether-fieldtypes": ">=0.3 <1.0",
                 "uams-web/aether-geography": ">=0.1 <1.0"
@@ -9834,7 +9834,8 @@
                 "issues": "https://github.com/UAMS-Web/aether-shared/issues",
                 "source": "https://github.com/UAMS-Web/aether-shared"
             },
-            "time": "2026-12-12T17:49:15+00:00"
+            "time": "2026-12-15T01:20:54+00:00",
+            "published-time": "2026-12-15T01:24:43+00:00"
         },
         {
             "name": "ueberdosis/tiptap-php",
