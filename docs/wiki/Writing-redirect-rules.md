@@ -5,9 +5,9 @@ The add-on answers a request that is about to render a `404`, before the 404 pag
 ## A rule for one path
 
 1. Open the `redirects` global set and choose **Add Redirect**.
-2. **Source URL:** the path to redirect from, relative to the site root, such as `/my-old-url`. A trailing slash makes no difference.
+2. **Source URL:** the path to redirect from, relative to the site, such as `/my-old-url`. On a site whose URL has a path (`/health/`), `/my-old-url` is the page at `/health/my-old-url`: write the source without the prefix, as on the root site. A source that includes the prefix is read as a path below it. A trailing slash makes no difference.
 3. **Target Type:** `Statamic Entry` to follow an entry, or `Explicit URL` to type one.
-4. **Target:** choose the entry, or type the URL. An entry target redirects to the entry's URL on the current site, or to the entry's own URL when it has no localization there. An unpublished entry, or one with no URL, makes the rule do nothing.
+4. **Target:** choose the entry, or type the URL. An entry target redirects to the entry's URL on the current site, or to the entry's own URL when it has no localization there. An unpublished entry, or one with no URL, makes the rule do nothing. A URL target that starts with a single `/` is also relative to the site, so on `/health/` the target `/new-page` redirects to `/health/new-page`; a full URL is used as typed.
 5. **HTTP Response Code:** leave `301 Moved Permanently` unless there is a reason.
 6. Save the global set.
 

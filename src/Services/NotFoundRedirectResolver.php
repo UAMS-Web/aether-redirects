@@ -17,7 +17,7 @@ use Statamic\Statamic;
 use Symfony\Component\HttpFoundation\Response;
 use UAMSWeb\Aether\Redirects\Exceptions\SiteHttpException;
 use UAMSWeb\Aether\Redirects\Support\RedirectRuleMatcher;
-use UAMSWeb\Aether\Redirects\Support\RedirectSource;
+use UAMSWeb\Aether\Redirects\Support\SitePath;
 
 /**
  * Answers a request that is about to render a 404 with the redirect rule stored
@@ -26,8 +26,10 @@ use UAMSWeb\Aether\Redirects\Support\RedirectSource;
  * The rules are the `redirects` global set's, read for the current site with the
  * default site's merged beneath, and selected by {@see RedirectRuleMatcher}, the
  * engine the `find_redirect_rule` tag uses. The path is tidied the way Statamic's
- * cascade derives `current_uri`, and the query string is read raw, so a rule
- * matches here exactly when the tag matches it on the 404 page.
+ * cascade derives `current_uri` and read relative to the current site's URL
+ * ({@see SitePath}), and the query string is read raw, so a rule matches here
+ * exactly when the tag matches it on the 404 page. A request outside the current
+ * site's URL matches no rule.
  *
  * What a matched rule becomes:
  *
@@ -36,7 +38,7 @@ use UAMSWeb\Aether\Redirects\Support\RedirectSource;
  * - `404`: nothing. The response stays the 404 it already is, and the host's 404
  *   page renders.
  * - Any other status: a redirect to the rule's target, with the rule's query
- *   string, as `302`, `303`, `307` or `308` when the rule names one and `301`
+ *   string (a root-relative URL target is sent under the current site's URL), as `302`, `303`, `307` or `308` when the rule names one and `301`
  *   otherwise. An entry target redirects to the entry's URL on the current site,
  *   or to the entry's own URL when it has no localization there. A rule with no
  *   target, or an entry target that is unpublished or has no URL, is nothing.
@@ -156,9 +158,19 @@ class NotFoundRedirectResolver
         /** @var string $defaultHandle */
         $defaultHandle = $default->handle();
 
+        /** @var string $siteUrl */
+        $siteUrl = $site->url();
+
+        // Rules are written relative to the site, so a request outside it matches none
+        $path = SitePath::relative(URL::tidy($request->path()), $siteUrl);
+
+        if ($path === null) {
+            return null;
+        }
+
         $matched = $this->matcher->match(
             $this->matcher->rulesForSite($global, $siteHandle, $defaultHandle),
-            RedirectSource::normalize(URL::tidy($request->path())),
+            $path,
             $this->rawQueryString($request),
         );
 
@@ -200,7 +212,17 @@ class NotFoundRedirectResolver
 
         $target = $rule['target_url'] ?? null;
 
-        return \is_string($target) && $target !== '' ? $target : null;
+        if (! \is_string($target) || $target === '') {
+            return null;
+        }
+
+        /** @var StatamicSite $site */
+        $site = Site::current();
+        /** @var string $siteUrl */
+        $siteUrl = $site->url();
+
+        // A root-relative target is written relative to the site, like a source
+        return SitePath::target($target, $siteUrl);
     }
 
     /**

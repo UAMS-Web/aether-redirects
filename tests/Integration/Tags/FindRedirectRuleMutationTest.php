@@ -59,6 +59,7 @@ function findRedirectMutationSitesAndGlobal(
 ): void {
     $current = Mockery::mock(SiteObject::class);
     $current->shouldReceive('handle')->andReturn($siteHandle);
+    $current->shouldReceive('url')->andReturn('/');
     Site::shouldReceive('current')->andReturn($current);
 
     $default = Mockery::mock(SiteObject::class);
@@ -79,6 +80,7 @@ function findRedirectMutationSitesAndGlobal(
 it('returns empty when the redirects global set is missing', function (): void {
     $current = Mockery::mock(SiteObject::class);
     $current->shouldReceive('handle')->andReturn('default');
+    $current->shouldReceive('url')->andReturn('/');
     Site::shouldReceive('current')->andReturn($current);
     Site::shouldReceive('default')->andReturn($current);
 
@@ -97,6 +99,7 @@ it('defaults handle to redirects and site to Site::current', function (): void {
 
     $current = Mockery::mock(SiteObject::class);
     $current->shouldReceive('handle')->once()->andReturn('news');
+    $current->shouldReceive('url')->andReturn('/');
     Site::shouldReceive('current')->andReturn($current);
 
     $default = Mockery::mock(SiteObject::class);
@@ -137,6 +140,7 @@ it('uses an explicit handle and in site parameter', function (): void {
     $current = Mockery::mock(SiteObject::class);
     // TagParam::get('in', ...) supplies the site; current()->handle() is unused.
     $current->shouldReceive('handle')->zeroOrMoreTimes()->andReturn('ignored');
+    $current->shouldReceive('url')->andReturn('/');
     Site::shouldReceive('current')->andReturn($current);
 
     $default = Mockery::mock(SiteObject::class);
@@ -318,6 +322,7 @@ it('ignores a truthy non-string current_uri and uses the request path', function
     // BooleanAndToBooleanOr would enter normalize() with an int and TypeError.
     $current = Mockery::mock(SiteObject::class);
     $current->shouldReceive('handle')->andReturn('default');
+    $current->shouldReceive('url')->andReturn('/');
     Site::shouldReceive('current')->andReturn($current);
     Site::shouldReceive('default')->andReturn($current);
 
@@ -356,6 +361,7 @@ it('does not invent a target_query_string when the request has no query', functi
     // "PEST Mutator was here!" into withComposedQueryString().
     $current = Mockery::mock(SiteObject::class);
     $current->shouldReceive('handle')->andReturn('default');
+    $current->shouldReceive('url')->andReturn('/');
     Site::shouldReceive('current')->andReturn($current);
     Site::shouldReceive('default')->andReturn($current);
 
@@ -390,6 +396,7 @@ it('does not invent a target_query_string when the request has no query', functi
 it('tolerates a null default site when merging rules', function (): void {
     $current = Mockery::mock(SiteObject::class);
     $current->shouldReceive('handle')->andReturn('lone');
+    $current->shouldReceive('url')->andReturn('/');
     Site::shouldReceive('current')->andReturn($current);
     Site::shouldReceive('default')->andReturnNull();
 
