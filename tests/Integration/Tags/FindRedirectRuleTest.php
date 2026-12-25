@@ -151,6 +151,7 @@ function findRedirectRuleMockGlobalSetMultisite(
 function findRedirectRuleMockSite(string $handle): MockInterface
 {
     $site = Mockery::mock();
+    $site->shouldReceive('url')->andReturn('/');
     $site->shouldReceive('handle')
         ->once()
         ->andReturn($handle);

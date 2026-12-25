@@ -399,8 +399,8 @@ it("redirects an entry target to its localization on the request's site, or else
     $unlocalized->save();
 
     notFoundRules([
-        notFoundRule('/excelsior/localized', ['target_type' => 'entry', 'target_entry' => [$localized->id()]]),
-        notFoundRule('/excelsior/unlocalized', ['target_type' => 'entry', 'target_entry' => [$unlocalized->id()]]),
+        notFoundRule('/localized', ['target_type' => 'entry', 'target_entry' => [$localized->id()]]),
+        notFoundRule('/unlocalized', ['target_type' => 'entry', 'target_entry' => [$unlocalized->id()]]),
     ]);
 
     $this->get('/excelsior/localized')->assertRedirect('http://localhost/excelsior/giving');

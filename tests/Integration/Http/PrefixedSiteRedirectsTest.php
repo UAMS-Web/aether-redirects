@@ -25,7 +25,7 @@ uses(IsolatesStache::class);
 beforeEach(function (): void {
     View::addLocation(__DIR__.'/../../Fixtures/views');
 
-    config()->set('statamic.system.multisite', true);
+    config()->set(['statamic.system.multisite' => true, 'statamic.editions.pro' => true]);
     Site::setSites([
         'default' => ['name' => 'Default', 'url' => '/', 'locale' => 'en_US'],
         'health' => ['name' => 'Health', 'url' => '/health/', 'locale' => 'en_US'],
