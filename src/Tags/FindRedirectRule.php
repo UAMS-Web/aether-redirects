@@ -11,6 +11,7 @@ use Statamic\Tags\Parameters;
 use Statamic\Tags\Tags;
 use UAMSWeb\Aether\Redirects\Support\RedirectRuleMatcher;
 use UAMSWeb\Aether\Redirects\Support\RedirectSource;
+use UAMSWeb\Aether\Redirects\Support\SitePath;
 use UAMSWeb\Aether\Redirects\Support\TagParam;
 
 /**
@@ -80,7 +81,15 @@ class FindRedirectRule extends Tags
         // two, and the query string is carried separately — SRM matches against
         // the path alone unless the stored source itself names a query
         // ---
-        $currentUri = $this->getCurrentUri();
+        // Rules are written relative to the site, so the host-root path is read
+        // relative to the current site's URL, and a path outside the site matches none
+        /** @var string $currentSiteUrl */
+        $currentSiteUrl = $currentSite->url();
+        $currentUri = SitePath::relative($this->getCurrentUri(), $currentSiteUrl);
+
+        if ($currentUri === null) {
+            return [];
+        }
 
         // Get the request's query string, which drives both matching and forwarding
         $currentQuery = $this->getCurrentQueryString();
@@ -133,7 +142,7 @@ class FindRedirectRule extends Tags
      * Get the current URI from the request.
      *
      * Retrieves the current request path, ensuring it starts with a forward
-     * slash and is relative to the site root. Uses the context's current_uri
+     * slash and measured from the host root (the caller makes it site-relative). Uses the context's current_uri
      * if available, otherwise falls back to the request path. The result is
      * canonicalized the same way a stored source is, so a trailing slash never
      * decides whether a rule matches.
