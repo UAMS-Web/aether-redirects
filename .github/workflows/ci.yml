@@ -61,7 +61,7 @@ permissions:
 jobs:
   # The shared chain.
   checks:
-    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.37.0
+    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.39.0
     with:
       mutate-paths: src
       # Raises `statamic/cms` and its dependencies to the newest versions `composer.json` allows, in the
