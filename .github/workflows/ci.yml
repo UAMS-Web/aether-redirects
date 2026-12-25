@@ -64,6 +64,10 @@ jobs:
     uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.37.0
     with:
       mutate-paths: src
+      # Raises `statamic/cms` and its dependencies to the newest versions `composer.json` allows, in the
+      # runner only, then runs `composer stan` and `composer test`, so a newer release that breaks the
+      # add-on fails here before a host finds it (UAMS-Web/aether-redirects#326).
+      compatibility-highest: true
       # The changed-file mutation run for a large change outlasts the 45-minute default (UAMS-Web/aether-redirects#125).
       mutate-timeout-minutes: 240
       # A scheduled or dispatched run mutates every file, which outlasts one job's step limit
