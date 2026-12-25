@@ -37,8 +37,9 @@ beforeEach(function (): void {
  *
  * @param  string  $site  The site handle.
  * @param  list<array<string, mixed>>  $rows  The rows.
+ * @param  list<string>  $sites  The sites the global set is registered on.
  */
-function prefixedRules(string $site, array $rows): void
+function prefixedRules(string $site, array $rows, array $sites = ['default', 'health']): void
 {
     $global = GlobalSet::findByHandle('redirects');
 
@@ -46,7 +47,7 @@ function prefixedRules(string $site, array $rows): void
         $global = GlobalSet::make('redirects');
         Assert::assertInstanceOf(StatamicGlobalSet::class, $global);
         $global->title('Redirects');
-        $global->sites(['default' => null, 'health' => null]);
+        $global->sites(array_fill_keys($sites, null));
         $global->save();
     }
 
@@ -110,6 +111,18 @@ it('does not match a request outside the site against a rule stored on it', func
 
     // The same path on the root site is not the health site's page
     $this->get('/spine-care')->assertNotFound();
+});
+
+it('matches no rule for a request outside every site when no site is at the host root', function (): void {
+    Site::setSites([
+        'health' => ['name' => 'Health', 'url' => '/health/', 'locale' => 'en_US'],
+        'clinics' => ['name' => 'Clinics', 'url' => '/clinics/', 'locale' => 'en_US'],
+    ]);
+    prefixedRules('health', [prefixedRule('/spine-care')], ['health', 'clinics']);
+
+    // Statamic answers with the default site, whose URL this path is not under
+    $this->get('/spine-care')->assertNotFound();
+    $this->get('/health/spine-care')->assertRedirect('/health/spine-care-new');
 });
 
 it('keeps a root site rule matching and redirecting as before', function (): void {

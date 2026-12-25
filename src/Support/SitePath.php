@@ -42,10 +42,7 @@ final class SitePath
         $path = RedirectSource::normalize($requestPath);
         $prefix = self::prefix($siteUrl);
 
-        if ($prefix === '') {
-            return $path;
-        }
-
+        // A root site has an empty prefix, so the checks below return the path itself
         if ($path === $prefix) {
             return '/';
         }
@@ -58,7 +55,8 @@ final class SitePath
      * A redirect target placed under a site.
      *
      * A root-relative target (starting with a single `/`) is sent under the site's
-     * URL; an absolute or protocol-relative target, and anything else, is unchanged.
+     * URL (a root site has no prefix, so it is unchanged); an absolute or
+     * protocol-relative target, and anything else, is unchanged.
      *
      * @param  string  $target  The stored target URL.
      * @param  string  $siteUrl  The site's URL.
@@ -68,7 +66,7 @@ final class SitePath
     {
         $prefix = self::prefix($siteUrl);
 
-        if ($prefix === '' || ! str_starts_with($target, '/') || str_starts_with($target, '//')) {
+        if (! str_starts_with($target, '/') || str_starts_with($target, '//')) {
             return $target;
         }
 
