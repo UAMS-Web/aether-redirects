@@ -9,8 +9,8 @@ It assumes the add-on is installed (see [Installation (README)](https://github.c
 | A global set | `redirects` | Redirects answered when a page is not found, and the main-site requests | Served by the add-on unless the site has `globals/redirects.yaml` |
 | A collection | `redirect_domains` | Rules served on a redirect domain | Served by the add-on, with the host patch in place |
 | A collection | `redirect_hosts` | The domain list | The collection settings from [`redirect_hosts_collection.yaml`](https://github.com/UAMS-Web/aether-redirects/blob/main/docs/blueprints/redirect_hosts_collection.yaml); the `redirect_host` blueprint is served by the add-on, with the host patch in place |
-| A collection | `tagged_url_requests` | Tagged-only requests | [`tagged_url_requests_collection.yaml`](https://github.com/UAMS-Web/aether-redirects/blob/main/docs/blueprints/tagged_url_requests_collection.yaml) and [`tagged_url_request.yaml`](https://github.com/UAMS-Web/aether-redirects/blob/main/docs/blueprints/tagged_url_request.yaml) |
-| Two collections | `lookup_lists`, `lookup_options` | The tagged URL cascade Served by the add-on, with the host patch in place |
+| A collection | `tagged_url_requests` | Tagged-only requests, and the tagged URL choices on a vanity request | [`tagged_url_requests_collection.yaml`](https://github.com/UAMS-Web/aether-redirects/blob/main/docs/blueprints/tagged_url_requests_collection.yaml) and [`tagged_url_request.yaml`](https://github.com/UAMS-Web/aether-redirects/blob/main/docs/blueprints/tagged_url_request.yaml) |
+| Two collections | `lookup_lists`, `lookup_options` | The tagged URL cascade | Served by the add-on, with the host patch in place |
 | A global set | `tagged_url_parameters` | Tagged URLs | Served by the add-on unless the site has its own |
 | An asset container | the handle in `qr.container` | QR code files | None |
 

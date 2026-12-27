@@ -51,7 +51,7 @@ A requester starts with a channel. Each later step offers one list, chosen like 
 4. A step no choice names offers its generic list (`fallback_<step>`).
 5. A step with no generic list either offers nothing.
 
-The steps are asked in this order: `source`, `source_platform`, `medium`, `creative_format`, `specifications`, `placement`, `term`, `content`. The channel option names the source list through its `source` field, so the source step works like every later one.
+The steps are asked in this order: `source`, `source_platform`, `medium`, `creative_format`, `specifications`, `placement`, `term`, `content`. The channel option names the source list through its `source` field, so the source step works like every later one. A step no enabled parameter reads is not asked.
 
 ### Member lists
 
@@ -137,7 +137,7 @@ The lists, the options and the parameters are ordinary Statamic collections and 
 
 ## Requests that use the lists
 
-A request for a tagged URL alone is saved as an entry of `tagged_url_requests`, and a vanity request on a site with lookup data carries the same choices. The request stores the channel, the option chosen at each step, the options chosen from other lists, the typed custom values and the request field values, as ids and text only. Approval composes the URL from them and stores it, so a later change to a list or a parameter does not change a URL already issued. A choice the cascade does not offer, or an unread list or value, is refused when the request is submitted. [Requesting a tagged URL](Requesting-a-tagged-URL.md) walks through the request.
+A request for a tagged URL alone is saved as an entry of `tagged_url_requests`, and a vanity request carries the same choices on a site that has lookup data and that collection. The request stores the channel, the option chosen at each step, the options chosen from other lists, the typed custom values and the request field values, as ids and text only. Approval composes the URL from them and stores it, so a later change to a list or a parameter does not change a URL already issued. A choice the cascade does not offer, or an unread list or value, is refused when the request is submitted. [Requesting a tagged URL](Requesting-a-tagged-URL.md) walks through the request.
 
 ## Reading the cascade from a page
 

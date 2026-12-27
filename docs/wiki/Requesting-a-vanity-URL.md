@@ -48,13 +48,13 @@ Turn on the QR option and the request saves a second redirect beside the first: 
 
 A QR code needs a vanity domain, and the request is refused unless the `-QR` source is free as well.
 
-The files are made on the QR code screen, which can be opened as soon as the vanity redirect exists, at `<cp>/redirects/marketing/<vanity redirect id>/qr`. No screen links to it, so it is reached by its address. It is open to whoever may request a vanity URL and to approvers. **Make the files** writes SVG, PNG, PDF and EPS files to the asset container named by `qr.container`, in the folder `qr.folder`. Making them again replaces each file in place, so its link does not change. The PNG is at least 1000 pixels square. The code encodes `https://<domain><back-half>-QR`, so its destination can still change after printing. Without a container the screen answers `No asset container is set up for QR codes, so no files can be made.`
+The files are made on the QR code screen, which can be opened as soon as the vanity redirect exists, at `<cp>/redirects/marketing/<vanity redirect id>/qr`. No screen links to it, so it is reached by its address. It is open to whoever may request a vanity URL and to approvers. **Make the files** writes SVG, PNG, PDF and EPS files to the asset container named by `qr.container`, in the folder `qr.folder`. Making them again replaces each file in place, so its link does not change. The PNG is at least 1000 pixels square. The code encodes `https://<domain>/<back-half>-QR`, so its destination can still change after printing. Without a container the screen answers `No asset container is set up for QR codes, so no files can be made.`
 
 **Note:** print a QR code with the visible text URL beside it, and do not make a code from the text URL, because scans would count as typed visits. The screen links the university's QR code guidance.
 
 ## A tagged URL on the request
 
-A vanity request on a site with lookup data also offers the tagged URL choices. Approval composes one URL for the vanity redirect and one for its QR redirect, and stores each as that redirect's destination (see [Requesting a tagged URL](Requesting-a-tagged-URL.md)).
+A vanity request also offers the tagged URL choices on a site that has lookup data and the `tagged_url_requests` collection. Approval composes one URL for the vanity redirect and one for its QR redirect, and stores each as that redirect's destination (see [Requesting a tagged URL](Requesting-a-tagged-URL.md)).
 
 ## Reference
 

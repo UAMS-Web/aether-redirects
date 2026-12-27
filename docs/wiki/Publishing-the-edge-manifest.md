@@ -40,7 +40,7 @@ The edge serves a rule only when the engine would serve it the same way. A reque
 - regular-expression rules, and every pattern rule after the first one the edge cannot evaluate, because the engine serves the first match;
 - rules with a validity window;
 - a status other than `301`, `302`, `303`, `307` or `308`, so the site's error pages render;
-- a rule that [counts its clicks](Redirect-rules.md#counting-clicks-to-another-site), which answers with a page;
+- a rule that [counts its clicks](Redirect-rules.md#counting-clicks-to-another-site), which answers with a page (not in v0.14.0; it arrives in the next release);
 - an entry target, which resolves on every request and follows the entry when it moves (on a domain, the entry's URL is read when the manifest is written).
 
 Disabled and unapproved rules are left out. Both can change in the Control Panel without a deploy, so the manifest is a snapshot: run the command again as part of each deploy.

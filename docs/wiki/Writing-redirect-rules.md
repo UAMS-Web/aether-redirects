@@ -29,7 +29,7 @@ Turn on **Use Regular Expressions?** and the source is a regular expression, whi
 
 ## Counting clicks to another site
 
-Turn on **Count this click** on a rule whose target is on another website, and each visit is counted in the site's analytics before the visitor leaves. Visitors pass through a blank page for up to a second and a half, so leave it off unless the number is needed. [Redirect rules](Redirect-rules.md#counting-clicks-to-another-site) describes the event and what a site sets up first.
+**Not in v0.14.0; it arrives in the next release.** Turn on **Count this click** on a rule whose target is on another website, and each visit is counted in the site's analytics before the visitor leaves. Visitors pass through a blank page for up to a second and a half, so leave it off unless the number is needed. [Redirect rules](Redirect-rules.md#counting-clicks-to-another-site) describes the event and what a site sets up first.
 
 ## Dates
 
