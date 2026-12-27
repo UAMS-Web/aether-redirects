@@ -13,7 +13,7 @@ Statamic merges the file into the application's config under the add-on's handle
 | `qr.folder` | a folder name, without a leading or trailing slash | `'qr-codes'` | The folder inside that container. |
 | `creative_services.job_number.pattern` | a regular expression with delimiters, or `null` | `null` | The format a Creative Services job number must match, such as `'/^\d{5}$/'`. With `null` any job number is accepted and the approver confirms it. |
 | `creative_services.job_number.description` | text, or `null` | `null` | The format in words, shown beside the field and in the message for a number that does not match, such as `'five digits'`. With `null` a generic description is used. |
-| `outbound.tag_manager_view` | a view name, or `null` | `null` | The view that prints the site's tag manager script, such as `'layout/header/_google_tag_manager'`. It is loaded on the page a [counted redirect](Redirect-rules.md#counting-clicks-to-another-site) passes through. With `null`, or a view that prints nothing, such a rule redirects at once and nothing is counted. |
+| `outbound.tag_manager_view` | a view name, or `null` | `null` | **Not in v0.14.0; it arrives in the next release.** The view that prints the site's tag manager script, such as `'layout/header/_google_tag_manager'`. It is loaded on the page a [counted redirect](Redirect-rules.md#counting-clicks-to-another-site) passes through. With `null`, or a view that prints nothing, such a rule redirects at once and nothing is counted. |
 
 The form of a typed back-half (letters, numbers and hyphens, at most 50 characters) and the `-QR` rule are fixed in code. A job number is at most 100 characters.
 

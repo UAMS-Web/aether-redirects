@@ -7,18 +7,18 @@ A redirect rule is one row of the `redirects` global set, or one entry of the `r
 | `enabled` | on, off | on | Off means the rule is ignored. |
 | `source` | a path such as `/old-url`, a path ending in `*`, or a regular expression | none | What the request path is compared with. |
 | `use_regex` | on, off | off | Reads `source` as a regular expression and turns the `*` wildcard off. |
-| `target_type` | `entry`, `url` | `entry` in the served blueprint | Whether the target is a Statamic entry or a typed URL. |
+| `target_type` | `entry`, `url` | `entry` in the global set, `url` on a domain | Whether the target is a Statamic entry or a typed URL. |
 | `target_entry` | an entry | none | The destination when `target_type` is `entry`. |
 | `target_url` | a URL or path | none | The destination when `target_type` is `url`. A `*` at its end takes the rest of the path from a wildcard source. A `$1` takes a capture from a regular-expression source. |
 | `target_query_string` | a query string | none | Added to the destination. |
-| `track_outbound` | on, off | off | Counts the click in the site's analytics before the visitor leaves. See [Counting clicks to another site](#counting-clicks-to-another-site). |
+| `track_outbound` | on, off | off | **Not in v0.14.0; it arrives in the next release.** Counts the click in the site's analytics before the visitor leaves. See [Counting clicks to another site](#counting-clicks-to-another-site). |
 | `response` | `301`, `302`, `303`, `304`, `307`, `308`, `403`, `404`, `410`, `451` | `301` | The status. |
-| `order` | an integer | `30` | Lower runs first; equal values keep their stored order. |
+| `order` | an integer | `30` | Lower runs first. Equal values keep their stored order in the global set, and go by title on a domain. |
 | `message` | text | none | Shown with a `403`, `410` or `451`. A 404 page can read it through the tag. |
 | `valid_from`, `valid_until` | dates | none | The first and last day the rule serves, both inclusive. |
 | `status` | `pending`, `approved`, `rejected` | approved when absent | Only an approved rule serves. The request workflow sets it. |
 
-A rule on a domain adds `host` (a domain record) and `whole_domain`. The request workflow also writes `requester`, `notes`, `creative_services`, `job_number`, `submitted_by`, `reviewed_by`, `rejection_reason`, `generated_back_half`, `qr_role`, `qr_files` and `tagged_choices`.
+A rule on a domain adds `host` (a domain record) and `whole_domain`. Its form offers only the statuses `301`, `302`, `303`, `307` and `308`, and has no `message` field. The request workflow also writes `requester`, `notes`, `creative_services`, `job_number`, `submitted_by`, `reviewed_by`, `rejection_reason`, `generated_back_half`, `qr_role`, `qr_files` and `tagged_choices`.
 
 ## How a rule is chosen
 
@@ -49,6 +49,8 @@ A rule with no target, or an entry target that is unpublished or has no URL, doe
 
 ## Counting clicks to another site
 
+**Not in v0.14.0.** This section describes a feature that arrives in the next release.
+
 A redirect has no page, so analytics never see it. A rule with **Count this click** (`track_outbound`) on answers with a short page instead of the redirect. The page loads the site's tag manager, pushes one event to `dataLayer`, and replaces itself with the target when the tag manager reports the event sent, or after 1.5 seconds without an answer. The Back button skips the page. A visitor without JavaScript moves on at once and is not counted.
 
 | `dataLayer` key | Value |
@@ -67,7 +69,7 @@ The site sets `outbound.tag_manager_view` (see [Configuration](Configuration.md)
 
 The rule redirects as usual, with its own status, when the target is on this site or is not a web address, when the request is not a `GET`, and when the site has no tag manager. The page answers `200` and is neither cached nor indexed, so leave the field off for a page that moved for good. It has no effect on a redirect domain or on a `?p=` link.
 
-To change the page, publish it to `resources/views/vendor/aether-redirects/outbound.blade.php`.
+To change the page, copy `resources/views/outbound.blade.php` from the add-on to `resources/views/vendor/aether-redirects/outbound.blade.php` and edit the copy.
 
 ## WordPress `?p=` and `?page_id=` links
 
@@ -96,7 +98,7 @@ The tag returns the rule that matches the current request, or nothing. Both para
 | `handle` | `redirects` | The handle of the global set that holds the rules. |
 | `in` | the current site | The site whose rules are read. |
 
-The result is the stored row, so it holds the rule's fields, including (`source`, `target_type`, `target_entry`, `target_url`, `target_query_string`, `response`, `order`, `message`, `notes`, `use_regex`, `enabled`, `type` and `id`). The tag and the add-on's own 404 handling use the same engine, so they cannot disagree.
+The result is the matched rule, so it holds the stored fields, including `source`, `target_type`, `target_entry`, `target_url`, `target_query_string`, `response`, `order`, `message`, `notes`, `use_regex`, `enabled`, `type` and `id`. Its `target_url` already has a wildcard remainder or a capture filled in, and its `target_query_string` already includes the query of the request, unless the source itself named a query. The tag and the add-on's own 404 handling use the same engine, so they cannot disagree.
 
 ## Reference
 
