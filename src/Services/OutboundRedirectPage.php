@@ -87,6 +87,10 @@ class OutboundRedirectPage
             return '';
         }
 
-        return trim(StatamicView::make($view)->render());
+        // As a statement, because template() has no return type upstream and a chain would be mixed
+        $statamicView = app(StatamicView::class);
+        $statamicView->template($view);
+
+        return trim($statamicView->render());
     }
 }

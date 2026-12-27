@@ -121,15 +121,16 @@ it('redirects when the site has no tag manager to load', function (?string $view
 ]);
 
 it('redirects and logs the name when the configured view does not exist', function (): void {
-    Log::spy();
+    $log = Log::spy();
     config()->set('aether-redirects.outbound.tag_manager_view', 'no_such_view');
     outboundRule();
 
     $this->get('/old')->assertStatus(302)->assertRedirect('https://example.org/destination');
 
-    Log::shouldHaveReceived('warning')
-        ->withArgs(fn (string $message, array $context): bool => $context === ['view' => 'no_such_view'])
-        ->once();
+    $log->shouldHaveReceived('warning')->once()->with(
+        'The view that loads the tag manager on tracked redirects does not exist, so they redirect uncounted.',
+        ['view' => 'no_such_view'],
+    );
 });
 
 it('redirects a request that only asks for the headers', function (): void {

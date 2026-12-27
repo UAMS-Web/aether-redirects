@@ -60,6 +60,11 @@ A redirect has no page, so analytics never see it. A rule with **Count this clic
 
 The site sets `outbound.tag_manager_view` (see [Configuration](Configuration.md)), and its tag manager container needs a trigger on `outbound_redirect` that sends the event to analytics, following the container's own consent settings.
 
+**The page runs the site's whole container, so other tags can fire on it too.** Set exceptions for this page, whose title is `Redirecting`, on:
+
+- tags that run on every page. A page view tag would count this page as a page of the site, with the address the visitor asked for and its query string.
+- tags that track links to other sites. If the visitor clicks **Continue**, one could send the full target, with the query string the event leaves out.
+
 The rule redirects as usual, with its own status, when the target is on this site or is not a web address, when the request is not a `GET`, and when the site has no tag manager. The page answers `200` and is neither cached nor indexed, so leave the field off for a page that moved for good. It has no effect on a redirect domain or on a `?p=` link.
 
 To change the page, publish it to `resources/views/vendor/aether-redirects/outbound.blade.php`.
