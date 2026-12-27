@@ -251,3 +251,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Why.** The links have to keep working after the migration add-on, whose generator wrote the source, is removed. This package already holds the rules it reads.
 
 **Rejected.** Registering it through `$middlewareGroups`, which appends it behind the static cache.
+
+## 2026-12-27: A counted redirect leaves through a page the add-on serves (UAMS-Web/uams-statamic#106)
+
+**Decision.** A rule with `track_outbound` on and a target on another site answers with a `200` page that loads the site's tag manager, pushes `outbound_redirect` and replaces itself with the target. The site names the view that prints its tag manager in `outbound.tag_manager_view`. Without one, the rule redirects at once.
+
+**Why.** `UAMS-Web/uams-statamic#106` chose a page in the browser, so the visitor's consent and analytics identity apply. The rule and its answer live here, and the tag manager is the site's.
+
+**Rejected.** A container id in this add-on's config: the site already holds one per site, with a switch to turn it off. Sending the full target: its query string can carry a visitor's own details.
+
+**Companion.** `UAMS-Web/uams-statamic#106`.

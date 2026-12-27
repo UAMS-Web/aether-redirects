@@ -87,6 +87,7 @@ it('declares every field the engine reads from a redirect row', function (): voi
         'target_entry',
         'target_query_string',
         'target_url',
+        'track_outbound',
         'response',
         'order',
         'message',

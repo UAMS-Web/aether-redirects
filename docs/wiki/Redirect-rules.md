@@ -11,6 +11,7 @@ A redirect rule is one row of the `redirects` global set, or one entry of the `r
 | `target_entry` | an entry | none | The destination when `target_type` is `entry`. |
 | `target_url` | a URL or path | none | The destination when `target_type` is `url`. A `*` at its end takes the rest of the path from a wildcard source. A `$1` takes a capture from a regular-expression source. |
 | `target_query_string` | a query string | none | Added to the destination. |
+| `track_outbound` | on, off | off | Counts the click in the site's analytics before the visitor leaves. See [Counting clicks to another site](#counting-clicks-to-another-site). |
 | `response` | `301`, `302`, `303`, `304`, `307`, `308`, `403`, `404`, `410`, `451` | `301` | The status. |
 | `order` | an integer | `30` | Lower runs first; equal values keep their stored order. |
 | `message` | text | none | Shown with a `403`, `410` or `451`. A 404 page can read it through the tag. |
@@ -45,6 +46,23 @@ Applied to a request that is about to render a `404`:
 | any other (`301`, `304`) | A `301` redirect. |
 
 A rule with no target, or an entry target that is unpublished or has no URL, does nothing. On a redirect domain the same statuses apply with a bare, plain-text body, and a request no rule answers gets a bare `404`.
+
+## Counting clicks to another site
+
+A redirect has no page, so analytics never see it. A rule with **Count this click** (`track_outbound`) on answers with a short page instead of the redirect. The page loads the site's tag manager, pushes one event to `dataLayer`, and replaces itself with the target when the tag manager reports the event sent, or after 1.5 seconds without an answer. The Back button skips the page. A visitor without JavaScript moves on at once and is not counted.
+
+| `dataLayer` key | Value |
+| --- | --- |
+| `event` | `outbound_redirect` |
+| `outbound_url` | The target, without its query string. |
+| `outbound_host` | The target's host. |
+| `redirect_source` | The path the visitor asked for. |
+
+The site sets `outbound.tag_manager_view` (see [Configuration](Configuration.md)), and its tag manager container needs a trigger on `outbound_redirect` that sends the event to analytics, following the container's own consent settings.
+
+The rule redirects as usual, with its own status, when the target is on this site or is not a web address, when the request is not a `GET`, and when the site has no tag manager. The page answers `200` and is neither cached nor indexed, so leave the field off for a page that moved for good. It has no effect on a redirect domain or on a `?p=` link.
+
+To change the page, publish it to `resources/views/vendor/aether-redirects/outbound.blade.php`.
 
 ## WordPress `?p=` and `?page_id=` links
 

@@ -116,6 +116,17 @@ tabs:
                             if:
                               target_type: 'equals url'
                         -
+                          handle: track_outbound
+                          field:
+                            type: toggle
+                            display: 'Count this click'
+                            instructions: 'Count each visit in the site''s analytics before sending the visitor on. Only a target on another website is counted. The visitor passes through a blank page for up to a second and a half, so leave this off unless you need the number.'
+                            default: false
+                            localizable: false
+                            width: 100
+                            if:
+                              target_type: 'equals url'
+                        -
                           handle: response
                           field:
                             options:

@@ -27,6 +27,10 @@ Target   https://www.example.org/new-section/*
 
 Turn on **Use Regular Expressions?** and the source is a regular expression, which disables the `*` wildcard. Write it with delimiters, or without, in which case the add-on tries a delimiter that the pattern does not use and adds the `i` modifier. A `$1` in a URL target is replaced with what the source captured. An entry target cannot carry captures.
 
+## Counting clicks to another site
+
+Turn on **Count this click** on a rule whose target is on another website, and each visit is counted in the site's analytics before the visitor leaves. Visitors pass through a blank page for up to a second and a half, so leave it off unless the number is needed. [Redirect rules](Redirect-rules.md#counting-clicks-to-another-site) describes the event and what a site sets up first.
+
 ## Dates
 
 **Valid From** and **Valid Until** are optional and inclusive. Outside the window the rule is skipped, as if it were off. Leave both blank for a rule that always serves.

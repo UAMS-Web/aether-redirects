@@ -286,6 +286,8 @@ it('redirects only a URL target with a location, and roots a fixed one', functio
         : ['source' => '/a', 'with_query' => false, ...edgeBuilderRedirect($target)]);
 })->with([
     'an entry target' => [['target_type' => 'entry', 'target_url' => '/stale'], null],
+    'a URL whose clicks are counted' => [['target_url' => '/new', 'track_outbound' => true], null],
+    'a URL whose clicks are not counted' => [['target_url' => '/new', 'track_outbound' => false], '/new'],
     'an empty URL' => [['target_url' => ''], null],
     'a zero URL' => [['target_url' => '0'], null],
     'no URL' => [['target_url' => null], null],
