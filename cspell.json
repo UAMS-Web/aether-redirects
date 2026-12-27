@@ -77,6 +77,11 @@
         {
             "filename": ["tests/Integration/Http/Controllers/CP/MarketingRedirectControllerTest.php", "tests/Integration/ServiceProviderTest.php"],
             "words": ["vites"]
+        },
+        // Statamic's own response header, `X-Statamic-Uncacheable`.
+        {
+            "filename": ["src/Services/OutboundRedirectPage.php", "tests/Integration/Http/OutboundRedirectPageTest.php"],
+            "words": ["uncacheable"]
         }
     ],
     // scripts/spell.mjs reads files with --dot so .github/ and .githooks/ are checked, which also makes
