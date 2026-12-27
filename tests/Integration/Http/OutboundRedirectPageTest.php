@@ -109,11 +109,15 @@ it('redirects with its own status when the click cannot be counted', function (a
     'the target is not a web address' => [['target_url' => 'mailto:kirk@example.org'], 'mailto:kirk@example.org'],
 ]);
 
-it('redirects when the site has no tag manager to load', function (?string $view): void {
+it('redirects and logs nothing when the site has no tag manager to load', function (?string $view): void {
+    $log = Log::spy();
     config()->set('aether-redirects.outbound.tag_manager_view', $view);
     outboundRule();
 
     $this->get('/old')->assertStatus(302)->assertRedirect('https://example.org/destination');
+
+    // Only a wrong name is worth a warning, and having no tag manager is a normal setup
+    $log->shouldNotHaveReceived('warning');
 })->with([
     'no view set' => [null],
     'an empty name' => [''],
