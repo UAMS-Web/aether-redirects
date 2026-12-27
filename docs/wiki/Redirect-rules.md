@@ -98,7 +98,7 @@ The tag returns the rule that matches the current request, or nothing. Both para
 | `handle` | `redirects` | The handle of the global set that holds the rules. |
 | `in` | the current site | The site whose rules are read. |
 
-The result is the matched rule, so it holds the stored fields, including `source`, `target_type`, `target_entry`, `target_url`, `target_query_string`, `response`, `order`, `message`, `notes`, `use_regex`, `enabled`, `type` and `id`. Its `target_url` already has a wildcard remainder or a capture filled in, and its `target_query_string` already includes the query of the request. The tag and the add-on's own 404 handling use the same engine, so they cannot disagree.
+The result is the matched rule, so it holds the stored fields, including `source`, `target_type`, `target_entry`, `target_url`, `target_query_string`, `response`, `order`, `message`, `notes`, `use_regex`, `enabled`, `type` and `id`. Its `target_url` already has a wildcard remainder or a capture filled in, and its `target_query_string` already includes the query of the request, unless the source itself named a query. The tag and the add-on's own 404 handling use the same engine, so they cannot disagree.
 
 ## Reference
 
