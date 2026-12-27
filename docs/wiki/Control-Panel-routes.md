@@ -28,7 +28,7 @@ The number adds the pending rules of the `redirects` global set, of `redirect_do
 | `GET {redirect}/qr/{format}` | `qr.download` | Downloads one file: `svg`, `png`, `pdf` or `eps`. |
 | `GET tagged-url/cascade` | `tagged-url.cascade` | The options each cascade step offers, as JSON. |
 
-Each route checks the permission in [Permissions](Permissions.md) and answers `403` without it. `{redirect}` is the id of the request: an entry id for a domain rule or a tagged-only request, and the id of the row in the `redirects` global set for a main-site rule. The QR routes take the id of the vanity redirect, an entry of `redirect_domains` that has a QR redirect; any other id answers `404`.
+Each route checks the permission in [Permissions](Permissions.md). Without it, a JSON request is answered `403`. In a browser, the review queue sends the user back to the page they came from, or to another Control Panel page. `{redirect}` is the id of the request: an entry id for a domain rule or a tagged-only request, and the id of the row in the `redirects` global set for a main-site rule. The QR routes take the id of the vanity redirect, an entry of `redirect_domains` that has a QR redirect; any other id answers `404`.
 
 ## The cascade endpoint
 

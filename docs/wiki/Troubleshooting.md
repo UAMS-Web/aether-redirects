@@ -111,7 +111,7 @@ Approving a tagged request, or a vanity request made with tagged choices, answer
 
 ## The Tagged URL only choice is missing
 
-**Cause:** the choice is shown to a user who may request vanity URLs or make short links, and only with the `tagged_url_requests` collection. A user who holds only *Request tagged URLs* has no choice, because every request of theirs is a tagged URL. Without the collection the endpoint refuses with `Tagged URL requests are not set up on this site.`
+**Cause:** the choice is shown to a user who may request vanity URLs, or who holds both *Request tagged URLs* and *Create short links*, and only with the `tagged_url_requests` collection. A user who holds only *Create short links* cannot request a tagged URL. A user who holds only *Request tagged URLs* has no choice, because every request of theirs is a tagged URL. Without the collection the endpoint refuses with `Tagged URL requests are not set up on this site.`
 
 **Fix:** create the collection and copy its blueprint (see [Setting up a site](Setting-up-a-site.md)), and grant the permission.
 

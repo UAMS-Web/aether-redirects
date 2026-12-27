@@ -2,7 +2,7 @@ The add-on registers seven permissions in a **Redirects** group, which a role is
 
 | Permission | Handle | What it allows |
 | --- | --- | --- |
-| Create marketing redirects | `create marketing redirects` | The widest request level: a rule for the main site's 404 path, or for any domain in the domain list, with a typed or generated back-half. Includes the three below. |
+| Create marketing redirects | `create marketing redirects` | The widest request level: a rule for the main site's 404 path, or for any domain in the domain list, with a source the user types. On a vanity domain the source may be left blank for a generated back-half. Includes the three below. |
 | Request custom vanity URLs | `request custom vanity urls` | A vanity URL on a vanity domain, with a back-half the requester types or one the system generates, and a tagged URL. Not the main site and not `go.uams.edu`. Includes the two below. |
 | Request vanity URLs | `request vanity urls` | A vanity URL on a vanity domain with a generated back-half only (the source is left blank), and a tagged URL. Includes the one below. |
 | Request tagged URLs | `request tagged urls` | A tagged URL alone, with no vanity URL. |

@@ -28,7 +28,7 @@ Choose **Reject** and enter a reason, which is required and at most 2048 charact
 
 - Review a request they made: `You cannot review a redirect you requested.` The row's buttons are disabled and the row says so. A super admin is the exception, and can approve or reject their own request.
 - Review a request twice: `This redirect has already been reviewed.`
-- Open the queue or act without the permission: the queue answers `403`.
+- Open the queue or act without the permission: the queue sends the user to another Control Panel page, and approving or rejecting answers `403`.
 
 ## Reference
 
