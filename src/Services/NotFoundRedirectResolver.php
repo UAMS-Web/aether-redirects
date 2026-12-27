@@ -133,7 +133,7 @@ class NotFoundRedirectResolver
         // A rule that counts its clicks leaves through a page the tag manager can run on
         $page = $this->outboundPage->responseFor($request, $rule, $location);
 
-        if ($page !== null) {
+        if ($page instanceof Response) {
             return $page;
         }
 
