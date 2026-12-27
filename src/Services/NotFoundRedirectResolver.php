@@ -37,6 +37,8 @@ use UAMSWeb\Aether\Redirects\Support\SitePath;
  *   the host's `errors/<code>` view, its layout and the rule's message.
  * - `404`: nothing. The response stays the 404 it already is, and the host's 404
  *   page renders.
+ * - A rule that counts its clicks, to another site: the page {@see OutboundRedirectPage}
+ *   describes, which moves the visitor on once the click is counted.
  * - Any other status: a redirect to the rule's target, with the rule's query
  *   string (a root-relative URL target is sent under the current site's URL), as `302`, `303`, `307` or `308` when the rule names one and `301`
  *   otherwise. An entry target redirects to the entry's URL on the current site,
@@ -77,9 +79,11 @@ class NotFoundRedirectResolver
 
     /**
      * @param  RedirectRuleMatcher  $matcher  Selects the rule that applies to a path.
+     * @param  OutboundRedirectPage  $outboundPage  Answers for a rule that counts its clicks.
      */
     public function __construct(
         private readonly RedirectRuleMatcher $matcher,
+        private readonly OutboundRedirectPage $outboundPage,
     ) {}
 
     /**
@@ -124,11 +128,20 @@ class NotFoundRedirectResolver
             return null;
         }
 
+        $location = $this->withQueryString($target, $rule['target_query_string'] ?? null);
+
+        // A rule that counts its clicks leaves through a page the tag manager can run on
+        $page = $this->outboundPage->responseFor($request, $rule, $location);
+
+        if ($page instanceof Response) {
+            return $page;
+        }
+
         // Redirect with the rule's status, or a permanent move when it names another.
         // Statuses are integers, so strict comparison changes nothing
         // @pest-mutate-ignore:TrueToFalse
         return redirect()->to(
-            $this->withQueryString($target, $rule['target_query_string'] ?? null),
+            $location,
             \in_array($status, self::REDIRECT_STATUSES, true) ? $status : 301,
         );
     }
