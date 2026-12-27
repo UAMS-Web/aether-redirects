@@ -73,4 +73,16 @@ return [
 
     ],
 
+    /*
+    | Counting the clicks of a redirect to another site (UAMS-Web/uams-statamic#106).
+    */
+    'outbound' => [
+
+        // The view that prints the site's tag manager script, such as 'layout/header/_google_tag_manager'.
+        // A rule with **Count this click** on loads it on a short page before the visitor leaves. Null (the
+        // default), or a view that prints nothing, redirects at once and counts nothing.
+        'tag_manager_view' => null,
+
+    ],
+
 ];

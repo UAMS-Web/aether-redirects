@@ -429,6 +429,11 @@ final readonly class EdgeRedirectManifestBuilder
             return self::originAction();
         }
 
+        // A rule that counts its clicks answers with a page only the origin can render
+        if (($rule['track_outbound'] ?? false) === true) {
+            return self::originAction();
+        }
+
         // Only a url target redirects at the edge. An entry target resolves through
         // the serving template on each request and moves when the entry is edited,
         // which a deploy-time snapshot would not follow.
