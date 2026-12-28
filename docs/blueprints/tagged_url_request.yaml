@@ -1,3 +1,5 @@
+# Copy this blueprint into the host as `collections/tagged_url_requests/tagged_url_request`, and the
+# collection file `tagged_url_requests_collection.yaml` as `content/collections/tagged_url_requests.yaml`.
 title: 'Tagged URL request'
 tabs:
   main:
@@ -5,7 +7,7 @@ tabs:
     sections:
       -
         display: Request
-        instructions: 'A request for a tagged URL with no vanity URL. The marketing redirect utility creates these and its review queue approves them; nothing serves from this collection. Copy this blueprint into the host as `collections/tagged_url_requests/tagged_url_request`, and the collection file `tagged_url_requests_collection.yaml` as `content/collections/tagged_url_requests.yaml`.'
+        instructions: 'A request for a tagged URL with no vanity URL. The marketing redirect utility creates these and its review queue approves them; nothing serves from this collection.'
         fields:
           -
             handle: destination
