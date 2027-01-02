@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "03900a809fb99d90ef0be7965d33c903",
+    "content-hash": "d92cd0f388a62617712b8fa8a4f0ba6b",
     "packages": [
         {
             "name": "ajthinking/archetype",
@@ -5581,16 +5581,16 @@
         },
         {
             "name": "spomky-labs/cbor-php",
-            "version": "3.5.1",
+            "version": "3.5.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Spomky-Labs/cbor-php.git",
-                "reference": "0fe47ba58ebba10c7748cdcca0ec69650dc669db"
+                "reference": "803cc0592deae69340e0f1834fc60a5b1252ddc0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Spomky-Labs/cbor-php/zipball/0fe47ba58ebba10c7748cdcca0ec69650dc669db",
-                "reference": "0fe47ba58ebba10c7748cdcca0ec69650dc669db",
+                "url": "https://api.github.com/repos/Spomky-Labs/cbor-php/zipball/803cc0592deae69340e0f1834fc60a5b1252ddc0",
+                "reference": "803cc0592deae69340e0f1834fc60a5b1252ddc0",
                 "shasum": ""
             },
             "require": {
@@ -5636,7 +5636,7 @@
             ],
             "support": {
                 "issues": "https://github.com/Spomky-Labs/cbor-php/issues",
-                "source": "https://github.com/Spomky-Labs/cbor-php/tree/3.5.1"
+                "source": "https://github.com/Spomky-Labs/cbor-php/tree/3.5.2"
             },
             "funding": [
                 {
@@ -5648,7 +5648,8 @@
                     "type": "patreon"
                 }
             ],
-            "time": "2026-12-23T15:14:15+00:00"
+            "time": "2026-12-31T16:23:27+00:00",
+            "published-time": "2026-12-31T16:27:47+00:00"
         },
         {
             "name": "spomky-labs/pki-framework",
@@ -9815,16 +9816,16 @@
         },
         {
             "name": "uams-web/aether-shared",
-            "version": "v0.17.0",
+            "version": "v0.17.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/UAMS-Web/aether-shared.git",
-                "reference": "ff96d200312b7f55b0e0e20c9cedae5d773c8b8e"
+                "reference": "1fbce376457ace728390284c09f4b4f48bb41fcc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/aether-shared/zipball/ff96d200312b7f55b0e0e20c9cedae5d773c8b8e",
-                "reference": "ff96d200312b7f55b0e0e20c9cedae5d773c8b8e",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-shared/zipball/1fbce376457ace728390284c09f4b4f48bb41fcc",
+                "reference": "1fbce376457ace728390284c09f4b4f48bb41fcc",
                 "shasum": ""
             },
             "require": {
@@ -9889,8 +9890,8 @@
                 "issues": "https://github.com/UAMS-Web/aether-shared/issues",
                 "source": "https://github.com/UAMS-Web/aether-shared"
             },
-            "time": "2026-12-28T21:42:54+00:00",
-            "published-time": "2026-12-28T22:03:28+00:00"
+            "time": "2027-01-02T01:50:06+00:00",
+            "published-time": "2027-01-02T02:30:49+00:00"
         },
         {
             "name": "ueberdosis/tiptap-php",
@@ -14951,16 +14952,16 @@
         },
         {
             "name": "uams-web/patches-pest-plugin-mutate",
-            "version": "v1.7.0",
+            "version": "v1.7.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/UAMS-Web/patches-pest-plugin-mutate.git",
-                "reference": "e9ace59dbf22549b9e98199e050eba8b6e900bc2"
+                "reference": "0d791ac8d08ddbe4704825f0762a777dcda8b175"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/patches-pest-plugin-mutate/zipball/e9ace59dbf22549b9e98199e050eba8b6e900bc2",
-                "reference": "e9ace59dbf22549b9e98199e050eba8b6e900bc2",
+                "url": "https://api.github.com/repos/UAMS-Web/patches-pest-plugin-mutate/zipball/0d791ac8d08ddbe4704825f0762a777dcda8b175",
+                "reference": "0d791ac8d08ddbe4704825f0762a777dcda8b175",
                 "shasum": ""
             },
             "require": {
@@ -14996,7 +14997,7 @@
                         },
                         {
                             "url": "vendor/uams-web/patches-pest-plugin-mutate/patches/pest-plugin-mutate-drop-parallel-runner-options.patch",
-                            "description": "Drop the parallel runner's options (--passthru-php, --processes and the rest) from each mutant child so a parallel run given one cannot score every mutant killed (temporary; see UAMS-Web/uams-statamic-archive#2926, UAMS-Web/uams-statamic-archive#2947)"
+                            "description": "Drop --shard, --update-shards and the parallel runner's options (--passthru-php, --processes and the rest) from each mutant child so a run given one cannot score every mutant killed, or write the shard timings of one mutant's tests (temporary; see UAMS-Web/uams-statamic-archive#2926, UAMS-Web/uams-statamic-archive#2947, UAMS-Web/patches-pest-plugin-mutate#249, UAMS-Web/patches-pest-plugin-mutate#257)"
                         },
                         {
                             "url": "vendor/uams-web/patches-pest-plugin-mutate/patches/pest-plugin-mutate-function-defaults.patch",
@@ -15060,20 +15061,21 @@
                 "issues": "https://github.com/UAMS-Web/patches-pest-plugin-mutate/issues",
                 "source": "https://github.com/UAMS-Web/patches-pest-plugin-mutate"
             },
-            "time": "2026-12-27T03:47:37+00:00"
+            "time": "2026-12-27T23:16:23+00:00",
+            "published-time": "2026-12-27T23:20:33+00:00"
         },
         {
             "name": "uams-web/patches-statamic-cms",
-            "version": "v1.5.0",
+            "version": "v1.6.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/UAMS-Web/patches-statamic-cms.git",
-                "reference": "b94736fd4467d20baa2bb91b60eac98ed4768ef0"
+                "reference": "530ce764882e2ae756ebd6d065148d1b41757d3a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/patches-statamic-cms/zipball/b94736fd4467d20baa2bb91b60eac98ed4768ef0",
-                "reference": "b94736fd4467d20baa2bb91b60eac98ed4768ef0",
+                "url": "https://api.github.com/repos/UAMS-Web/patches-statamic-cms/zipball/530ce764882e2ae756ebd6d065148d1b41757d3a",
+                "reference": "530ce764882e2ae756ebd6d065148d1b41757d3a",
                 "shasum": ""
             },
             "require": {
@@ -15083,13 +15085,20 @@
             "extra": {
                 "patches": {
                     "statamic/cms": {
-                        "Add blueprint-aware collection create labels": "vendor/uams-web/patches-statamic-cms/patches/statamic-collection-create-label-blueprint.patch",
                         "Add blueprint-aware taxonomy create labels": "vendor/uams-web/patches-statamic-cms/patches/statamic-taxonomy-create-label-blueprint.patch",
+                        "Add blueprint-aware collection create labels": "vendor/uams-web/patches-statamic-cms/patches/statamic-collection-create-label-blueprint.patch",
+                        "Leave the application keys out of env and config placeholders (backport of statamic/cms#16221, released in 6.44.3; retire when statamic/cms is upgraded)": "vendor/uams-web/patches-statamic-cms/patches/statamic-placeholder-app-keys.patch",
+                        "Do not statically cache a page rendered with flashed session data, and escape values in form field views (backport of statamic/cms#16227, released in 6.44.3; retire when statamic/cms is upgraded)": "vendor/uams-web/patches-statamic-cms/patches/statamic-static-cache-flashed-data.patch",
+                        "Keep the fields a fieldset builds for field() for the rest of the request, so a field referenced from a fieldset does not build the whole fieldset again (temporary; see UAMS-Web/patches-statamic-cms#78)": "vendor/uams-web/patches-statamic-cms/patches/statamic-fieldset-field-reuse.patch",
                         "Resolve a collection blueprint served from an add-on directory by normalizing the namespace in makeBlueprintFromFile() (temporary; see UAMS-Web/uams-statamic#281; upstream: statamic/cms#15880, statamic/cms#15881)": "vendor/uams-web/patches-statamic-cms/patches/statamic-blueprint-namespace-slash.patch",
-                        "Reset the Stache store's cached file items at the start of warm() so a warm after a query outside a warm does not index from a stale collection (temporary; see UAMS-Web/aether-wordpress-importer#618; upstream: statamic/cms#16022, statamic/cms#16024)": "vendor/uams-web/patches-statamic-cms/patches/statamic-stache-clear-file-items.patch"
+                        "Reset the Stache store's cached file items at the start of warm() so a warm after a query outside a warm does not index from a stale collection (temporary; see UAMS-Web/aether-wordpress-importer#618; upstream: statamic/cms#16022, statamic/cms#16024)": "vendor/uams-web/patches-statamic-cms/patches/statamic-stache-clear-file-items.patch",
+                        "Apply a field's query scopes before the asset browser counts a folder, so the total and page count of the folder view leave out the assets the scopes exclude (temporary; see UAMS-Web/aether-fieldtypes#391; upstream: UAMS-Web/patches-statamic-cms#114, UAMS-Web/patches-statamic-cms#115)": "vendor/uams-web/patches-statamic-cms/patches/statamic-asset-folder-count-query-scopes.patch",
+                        "Pair every Antlers runtime tracer enter with one exit by tracking open entries in TraceManager and closing the entered node in NodeProcessor::reduce() (temporary; see UAMS-Web/uams-statamic#2145; upstream report and pull request: UAMS-Web/patches-statamic-cms#74, UAMS-Web/patches-statamic-cms#75)": "vendor/uams-web/patches-statamic-cms/patches/statamic-antlers-trace-pairing.patch",
+                        "Build the query_scopes option list of the Assets, Entries, Terms, Users and Form fieldtypes only on a Control Panel request, so Scope::all() does not create every registered scope on a front-end request (temporary; see UAMS-Web/uams-statamic#2152; upstream: UAMS-Web/patches-statamic-cms#84, UAMS-Web/patches-statamic-cms#85)": "vendor/uams-web/patches-statamic-cms/patches/statamic-query-scopes-control-panel-only.patch"
                     }
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "proprietary"
             ],
@@ -15103,7 +15112,8 @@
                 "issues": "https://github.com/UAMS-Web/patches-statamic-cms/issues",
                 "source": "https://github.com/UAMS-Web/patches-statamic-cms"
             },
-            "time": "2026-12-10T20:16:19+00:00"
+            "time": "2027-01-01T15:16:32+00:00",
+            "published-time": "2027-01-01T15:30:44+00:00"
         }
     ],
     "aliases": [],
